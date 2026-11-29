@@ -34,7 +34,7 @@ How the first words of the message start.
 - **`nitpick:`** — `sometimes` · PR comment only, a small point.
 - **`this is for later...`** — `rare` · PR comment only, a deferred point.
 - **`same here,`** — `rare` · PR comment only, the same point made again.
-- **`ok...`** — accepts the previous point and then moves on — `rare` · a reply only. *"ok... agree but a difference from the type those banks can be used randomized from its creation..."*
+- **`ok...` / `yes...`** — accepts the previous point and then moves on — `rare` · a reply only. *"ok... agree but a difference from the type those banks can be used randomized from its creation..."*, *"yes... for the [a control] too..."*
 - **`so` after a mention or at the start** — `sometimes` · not on a spec page (rule 18). *"@Drews, Franciele so this one is not the G..."*
 - **`Again,`** — `rare` · Slack only, when the point was made before.
 - **`I looked at this one...` / `I checked this with...`** — `rare` · a spec-page reply only (rule 18).
@@ -63,6 +63,8 @@ What softens a claim or turns it around.
 - **`if this is out of the scope of this PR...`** — `sometimes` · PR comment only.
 - **`idk`** — `sometimes`. *"idk how that works in azure tho"*, *"idk tbh"*
 - **`I mean`** — `sometimes` · Slack, Teams or casual. *"I mean lets reference it but we should move these files over there right?"*
+- **`kinda`** — before the word it softens — `rare` · casual only. *"i dont see the purpose of having a kinda splitted screen here..."*
+- **`for that matter`** — widens the scope after the fact — `rare`. *"on the [an area] record and in the [another area] too for taht matter..."*
 - **`basically`** — `sometimes`. *"you will analyse the session and basically gather what would be the best stuff"*
 - **`from what I can tell`** — `rare`.
 - **`I believe`** — `rare`. *"but i believe that a bank with options is what will make shine this skill"*
@@ -81,6 +83,7 @@ The question that asks for the reader's side.
 - **nothing** — a statement, an announcement or a heads-up asks nothing — `often`.
 - **`wdyt?`** — `often`. *"maybe we can update the name to `isCategoriesFiltersActive`? wdyt?"*
 - **`...right?`** at the end of a clause — `sometimes`. *"is this change on purpose right?"*, *"I get it because you cannot select further if you don't have a group right?"*
+- **`ok?`** at the end of a plan — `rare` · casual only. *"...then at then we end upo with a i hope just a task to implement all those updates ok?"*
 - **`something that I'm not seeing?` / `or is there something I'm missing?`** — `sometimes`.
 - **`lmk` / `lmk if anything` / `lmk if there's a reason for it`** — `sometimes`.
 - **`does that make sense tho?`** — `rare`.
