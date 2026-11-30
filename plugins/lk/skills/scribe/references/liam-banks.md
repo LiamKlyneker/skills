@@ -5,8 +5,10 @@ Slack or Teams message, an issue or ticket comment to a teammate) fills each slo
 banks hold only what Liam's writing attests: `../SKILL.md`, the three sample files in this directory,
 and `corrections.md`. `liam-session-messages.md` and the harvests admitted from it are a source too,
 but an entry that only session messages attest enters at `rare`. Its level rises only when a later
-harvest or one of the other sources shows it again. An entry the attested text does not show is not
-added here.
+harvest or one of the other sources shows it again. Session messages are written to an agent, and
+they are more direct than what Liam writes to a person. So a check-in or closer that asks whether
+the reader agreed or followed does not enter a bank on session evidence alone: it needs text written
+to a person that shows it. An entry the attested text does not show is not added here.
 
 **Levels.** Each entry has a level, `often`, `sometimes` or `rare`. A level says how often the entry
 fills its slot across many messages, not inside one message. Pick `often` entries most, `sometimes`
@@ -60,11 +62,13 @@ What softens a claim or turns it around.
 - **`I think`** — `often`. *"I think the name here is implying..."*, *"I think we need to refactor this..."*. On a spec page the next step is conditional instead (rule 18).
 - **`maybe`** — `often`. *"maybe we can update the name to..."*, *"maybe in the future we can consider..."*
 - **`I'd suggest` / `I'd say` / `I'd pass`** — `sometimes`. *"I'd suggest to create a utility function"*. `I'd say` also closes a clause: *"if it doesnt harm to add some kind of extra register then its ok id say..."*
+- **`I'd argue here...`** — opens a disagreement with the previous point — `rare`. *"1. id argue here... i mean if we have a "[a translation key]" that just render Apply why we can have a "[another translation key]" that just render reset, and in german is always a 2 words thing?"*
 - **`if this is out of the scope of this PR...`** — `sometimes` · PR comment only.
 - **`idk`** — `sometimes`. *"idk how that works in azure tho"*, *"idk tbh"*
 - **`I mean`** — `sometimes` · Slack, Teams or casual. *"I mean lets reference it but we should move these files over there right?"*
 - **`kinda`** — before the word it softens — `rare` · casual only. *"i dont see the purpose of having a kinda splitted screen here..."*
 - **`for that matter`** — widens the scope after the fact — `rare`. *"on the [an area] record and in the [another area] too for taht matter..."*
+- **`in theory`** — marks an expectation he has not checked yet — `rare`. *"we can use a /[a skill] to recon the work area too which in theory is just the [a page]... but it can affect other parts too"*
 - **`basically`** — `sometimes`. *"you will analyse the session and basically gather what would be the best stuff"*
 - **`from what I can tell`** — `rare`.
 - **`I believe`** — `rare`. *"but i believe that a bank with options is what will make shine this skill"*
@@ -83,7 +87,6 @@ The question that asks for the reader's side.
 - **nothing** — a statement, an announcement or a heads-up asks nothing — `often`.
 - **`wdyt?`** — `often`. *"maybe we can update the name to `isCategoriesFiltersActive`? wdyt?"*
 - **`...right?`** at the end of a clause — `sometimes`. *"is this change on purpose right?"*, *"I get it because you cannot select further if you don't have a group right?"*
-- **`ok?`** at the end of a plan — `rare` · casual only. *"...then at then we end upo with a i hope just a task to implement all those updates ok?"*
 - **`something that I'm not seeing?` / `or is there something I'm missing?`** — `sometimes`.
 - **`lmk` / `lmk if anything` / `lmk if there's a reason for it`** — `sometimes`.
 - **`does that make sense tho?`** — `rare`.
