@@ -8,6 +8,10 @@ and admitted after a grill on the harvest issue.
   fast.
 - **They are not a fifth register.** `lk:scribe` never drafts text for an agent, so nothing here
   is a target form. Read them for rhythm and markers, then draft in Register 2 or 3.
+- **The tone to an agent is more direct than the tone to a person.** A draft stays casual but
+  never pushes the reader, so a marker here that demands confirmation, such as `ok?` at the end of
+  a plan, is not a marker for a draft. Rule 10 of `../SKILL.md` ("Leave questions open") states
+  the same limit for drafts.
 - **The file holds at most 30 samples.** A harvest that proposes a sample when the file is full
   names the sample it replaces.
 
@@ -34,3 +38,15 @@ brackets, for example `[a component]`.
    A problem told in the order it happened to him, then `so lets` for the ask, then a second ask and a permission, each after an ellipsis. Sample 4 puts the ask first; this one puts it after the story.
 9. *"i got a list of ui updates that we need to do... i will give it to you one by one then at then we end upo with a i hope just a task to implement all those updates ok?"*
    How he sets the plan for a session: what he has, how he will give it, the result he wants, and `ok?` to close.
+10. *"i think this one is a bit more "simple" in my opinion... here is the component in [a design tool]: [a link] so that is the sacred source... so then my question is are we following that yes or no... yes then we need to ask why we are overriding... if no then we need to update the library... wdyt?"*
+    He turns an open question into a yes/no decision with a consequence for each branch, then hands it over with `wdyt?`.
+11. *"ok... but i think the truncate is there because we dont want a 2 lines columns... thats why i meant maybe its something more "complex" on the library or if we can achieve that in the app it would be ok for now too..."*
+    He corrects how the reader understood his previous message, with `thats why i meant` at the turn, and ends on a fallback he would accept.
+12. *"ok but wait... in terms of data [a design tool] is always an approximation... is never like how it would look like at the end in terms of columns names and stuff... besides we also have translations some times... so with this... I think the improvement goes on the library..."*
+    He stops a plan with `ok but wait...`, stacks the reasons as ellipsis clauses with `besides` before the last one, then draws the conclusion with `so with this...`.
+13. *"ok... with that intel... lets do option A but can we add a backlog ticket in [a repo] to standradize the mobile headers? would that be needed? wdyt? if so do you know the board right?"*
+    He decides first, then asks for a follow-up, then doubts it himself, then asks a practical question that only applies if the answer is yes. That is four questions in a row, each a different kind.
+14. *"now for the questions...
+    1. we just need for it to say "Reset" and "Apply" like a single word... same for the rest of languages.
+    2. tbh honest this one is not that clear... what the feedback means... and in my opinion we need to ask for clarification unless you have it clear.... wdyt?"*
+    He answers numbered questions with numbered lines that match them, and each line has its own register: an order, then an honest doubt with a condition and `wdyt?`.

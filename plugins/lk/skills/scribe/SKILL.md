@@ -69,6 +69,8 @@ These are features, not bugs. Every one of them is attested in `references/liam-
 
 - **PR-review moves.** Recurring shapes in his real review comments (see `references/liam-pr-review-comments.md`): a `nitpick:` prefix for small stuff (*"nitpick: isn't `an` here?"*); deferral softeners for out-of-scope points (*"this is for later..."*, *"if this is out of the scope of this PR please add a TODO comment"*); thinking aloud and revising mid-comment (*"...that also can be a very good option now that I think of it"*); and very short value-dense observations (*"this return is lacking an `isLoading` property"*, *"is this change on purpose right?"*).
 
+- **Numbered replies to a numbered parent.** When the parent message gives numbered points, a Register 2 reply may answer with the same numbers, one line for each, and each line opens with its own reaction word (`agree then...`, `id argue here...`, `ok but...`). Only when the parent is numbered; it is a permitted shape, not a default. Attested in `references/liam-session-messages.md`.
+
 - **Non-native English rhythms — DO NOT SANITIZE.** Examples from his actual writing: *"the way that they using Genius"*, *"do much simpler the task"*, *"thank you very very x1000 much"*, *"is the way the they configured"*, *"apart that it will be"*. These are part of his warmth. Do not "correct" them into neutral English.
 
 ## Fill the slots from the banks
@@ -93,7 +95,7 @@ Every rule below is one Liam gave explicitly. They are user policy — follow th
 
 4. **Do not sanitize non-native English rhythms.** They are part of the voice, not defects.
 
-5. **Do not impose corporate structure.** Headers, bullet lists, formal sections — only use when Liam would naturally use them (his blog posts can use H2/H3 chapter framing; his Slack messages flow as paragraphs without titles). Avoid defaulting to "corporate assistant" formatting. The one attested bullet use in conversational registers: enumerating genuine alternatives in a PR comment (*"Option one, we can rename this to..."* / *"Option two, I see that you are consider..."*). Bullets for anything that isn't a real set of alternatives reads as slop — when in doubt, paragraphs.
+5. **Do not impose corporate structure.** Headers, bullet lists, formal sections — only use when Liam would naturally use them (his blog posts can use H2/H3 chapter framing; his Slack messages flow as paragraphs without titles). Avoid defaulting to "corporate assistant" formatting. Two list uses are attested in conversational registers: enumerating genuine alternatives in a PR comment (*"Option one, we can rename this to..."* / *"Option two, I see that you are consider..."*), and a numbered reply to a numbered parent, which is how rule 17 is met when the parent numbers its questions (see "Numbered replies to a numbered parent" above). Bullets for anything else read as slop — when in doubt, paragraphs.
 
 6. **Section titles / dashed headers (`– Section –`) are for LONG ARTICLES ONLY.** Slack messages flow as paragraphs, not labeled sections — even when multi-topic. If you find yourself reaching for a header to introduce a paragraph, drop the header and let the paragraph break do the work. Long Slack posts can absolutely be multi-paragraph; they just don't get titles.
 

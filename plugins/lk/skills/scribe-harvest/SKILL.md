@@ -34,6 +34,8 @@ No file, or more than one → stop, print what the search returned, and post not
 
 ## 2. Extract the typed messages
 
+**This skill reads exactly one source: messages Liam typed to an agent.** A new source added here must declare its reader first. Text written to a person does not take the tone filter in §4; text written to an agent does, and so does every source that leaves its reader undeclared.
+
 **A typed message is a row with `type: "user"` and `promptSource: "typed"`.** Its `message.content` is a string, or a list of blocks when Liam attached an image; take the text of each `text` block and skip the `image` blocks. Every other row is not a typed message:
 
 - a row with `isMeta: true`, or with `isCompactSummary: true`;
@@ -94,6 +96,7 @@ Only an issue whose title is exactly `[IDEA] lk:scribe — harvest` counts. Data
 - **Bank data.** For each of the six slots, tally what Liam's typed messages used in that slot, including "nothing", over every typed message. From that tally:
   - *New bank entries* — an entry the banks do not hold yet, with a level, a surface note when it is restricted, and one quote that shows it. The level is `rare` when no `lk:scribe` sample file or correction attests the entry; the tally suggests the level only when one does.
   - *Level changes* — only where the tally contradicts the level the bank records, such as a `rare` entry in most messages, or an `often` entry in none of many messages. A level the tally roughly agrees with is not a change. One session is weak evidence; propose a change only when it is not close.
+  - *Tone filter.* Messages to an agent are more direct than what Liam writes to a person. When the source is messages to an agent, a check-in or closer that demands confirmation from the reader, such as `ok?` at the end of a plan, is not proposed as a new bank entry and not proposed for a level rise, unless a `lk:scribe` sample file or correction (text written to a person) also attests it. It may still appear in the Session tally.
 - **Voice samples.** At most 5 for each run. A sample is a typed message, or one part of it, that shows a move worth keeping for Registers 2 and 3. A candidate that the reference files already attest — the same move, not just the same words — is dropped. When `liam-session-messages.md` holds 30 samples, each new sample names the sample it replaces.
 - **Corrections.** Before/after pairs from this session: `lk:scribe` drafted, and Liam then edited the draft or rejected it. Each pair takes the shape of an entry in `corrections.md`: the register, the before, the after, and the why. A why that Liam did not state is marked as your inference. There is no maximum.
 
@@ -109,9 +112,11 @@ Only an issue whose title is exactly `[IDEA] lk:scribe — harvest` counts. Data
 
 What this skill may file, in full: Liam's quoted words with private nouns replaced, entries and levels for the banks, the names of `lk:scribe`'s files and slots, and your own descriptions of what a quote shows. No URL other than `github.com/LiamKlyneker/skills`, no email, no credential, no code, no log line.
 
-**Write the title and body to files first.** Title: `<scratch>/scribe-harvest/title.txt`, with the text `[IDEA] lk:scribe — harvest`. Body: `<scratch>/scribe-harvest/body.md`, with these sections in this order, each omitted when it has no content:
+**Write the title and body to files first.** Title: `<scratch>/scribe-harvest/title.txt`, with the text `[IDEA] lk:scribe — harvest`. Body: `<scratch>/scribe-harvest/body.md`. It always opens with the `Source:` line, which names the reader of the text the data comes from. The sections follow in this order, each omitted when it has no content:
 
 ```
+Source: session messages to an agent
+
 ## Session tally
 <one line for each slot: the entries used and how often, including "nothing">
 
