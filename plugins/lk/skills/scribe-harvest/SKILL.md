@@ -3,7 +3,7 @@ name: scribe-harvest
 description: >
   Collect voice data for `lk:scribe` from the text Liam typed in the current session — bank
   entries, voice samples and corrected drafts — sanitize it, show it to Liam, and after his
-  approval file it as one `needs-grill` issue on `LiamKlyneker/skills`, or add it to the open
+  approval file it as one issue on `LiamKlyneker/skills`, or add it to the open
   harvest issue. Proposes data only; never edits `lk:scribe`. Invoke /lk:scribe-harvest.
 disable-model-invocation: true
 ---
@@ -12,7 +12,7 @@ disable-model-invocation: true
 
 **The session transcript is the evidence. This skill turns what Liam typed into data for `lk:scribe`, and files it as one issue on the skills repo.**
 
-The issue carries data only. A later grill on that issue decides what lands in the `lk:scribe` reference files. This skill never edits a `lk:scribe` file, and nothing it files changes how `lk:scribe` drafts until that grill merges a change.
+The issue carries data only. A later session lands the issue as a pull request that edits the `lk:scribe` reference files. This skill never edits a `lk:scribe` file, and nothing it files changes how `lk:scribe` drafts until that pull request merges.
 
 **Its only output is an issue, or a comment on an issue, on `LiamKlyneker/skills`.** That repo is hardcoded, because it is this skill's own home rather than a fact about the project you are standing in. This skill reads nothing from the project's adapter and writes nothing to the project.
 
@@ -94,7 +94,7 @@ Only an issue whose title is exactly `[IDEA] lk:scribe — harvest` counts. Data
 **The banks are sorted by slot**: openers, closers, hedges and reframes, check-ins, intensifiers, reactions. Read the definition of each slot and of the levels at the top of `liam-banks.md`.
 
 - **Bank data.** For each of the six slots, tally what Liam's typed messages used in that slot, including "nothing", over every typed message. From that tally:
-  - *New bank entries* — an entry the banks do not hold yet, with a level, a surface note when it is restricted, and one quote that shows it. The level is `rare` when no `lk:scribe` sample file or correction attests the entry; the tally suggests the level only when one does.
+  - *New bank entries* — an entry the banks do not hold yet, with a level, a surface note when it is restricted, and one quote that shows it. The level is `rare` when no `lk:scribe` sample file or correction attests the entry; the tally suggests the level only when one does. An entry with one use in the session is proposed only when it does a job no current entry of its slot does. A one-use phrase that says what a current entry already says appears in the Session tally only: each such entry is `rare`, but many `rare` entries in one slot together fill that slot often.
   - *Level changes* — only where the tally contradicts the level the bank records, such as a `rare` entry in most messages, or an `often` entry in none of many messages. A level the tally roughly agrees with is not a change. One session is weak evidence; propose a change only when it is not close.
   - *Tone filter.* Messages to an agent are more direct than what Liam writes to a person. When the source is messages to an agent, a check-in or closer that demands confirmation from the reader, such as `ok?` at the end of a plan, is not proposed as a new bank entry and not proposed for a level rise, unless a `lk:scribe` sample file or correction (text written to a person) also attests it. It may still appear in the Session tally.
 - **Voice samples.** At most 5 for each run. A sample is a typed message, or one part of it, that shows a move worth keeping for Registers 2 and 3. A candidate that the reference files already attest — the same move, not just the same words — is dropped. When `liam-session-messages.md` holds 30 samples, each new sample names the sample it replaces.
@@ -159,7 +159,6 @@ Otherwise file a new one:
 ```bash
 gh issue create --repo LiamKlyneker/skills \
   --title "$(cat <scratch>/scribe-harvest/title.txt)" \
-  --label needs-grill \
   --body-file <scratch>/scribe-harvest/body.md
 ```
 
