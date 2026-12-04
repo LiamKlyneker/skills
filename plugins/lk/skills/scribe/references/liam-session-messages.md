@@ -1,7 +1,7 @@
 # Session messages — what Liam types to an agent
 
 Messages Liam typed by hand to an agent in a Claude Code session, collected by `/lk:scribe-harvest`
-and admitted after a grill on the harvest issue.
+and admitted by the pull request that lands the harvest issue.
 
 - **These are messages to an agent, not to a person.** They are evidence for Registers 2 and 3
   only: how he joins clauses, where his ellipses fall, which markers he reaches for when he types
@@ -50,3 +50,21 @@ brackets, for example `[a component]`.
     1. we just need for it to say "Reset" and "Apply" like a single word... same for the rest of languages.
     2. tbh honest this one is not that clear... what the feedback means... and in my opinion we need to ask for clarification unless you have it clear.... wdyt?"*
     He answers numbered questions with numbered lines that match them, and each line has its own register: an order, then an honest doubt with a condition and `wdyt?`.
+15. *"1. i think we have to choose our battles... what will require from us to always match both numbers... is it a lot of effort to "just" have the same number in both... otherwise we can mention that is something that we can accept for the reasons taht we might write... besides i dont think our rate of adding [our products] is like a clothes shopping or other more "simple" items, we handle big [our products] a different product..."*
+    He weighs a trade-off: names it, asks for its cost with a scare-quoted "just", offers acceptance as the fallback, and backs it with an analogy from another kind of shop.
+16. *"agreed but id push back a lil on the [a library] thing... just because how regular hooks are edfined... like [a hook] can mean a hook that receives params and compare something inside when in reality is a fetch to somwehre... you know what im sayin... is there anyu way to turn that naming into something that means a bit more data be fetch behaviour?"*
+    He agrees, narrows the disagreement to one part, proves it with a concrete misreading of a name, and asks the reader for a better option instead of naming one himself.
+17. *"for your suggestions... are those only from your llm knowledge... why we dont send a web reseracher to get uptodate industry practices for our case... i mean there has to be main and important compnaies tackilng this solution in a greceful way... what would you say?"*
+    He questions where a proposal comes from before he judges it, and proposes how to check it.
+18. *"the decissions that we take now... are only based in the [a page] and in the [another page] right? its not based on all the apges in the app... thats ok... adn even planned if you ask me... but i just want to confimr as after we settle all this session im going to ask another session to check the results..."*
+    He confirms a limit of the work, says at once that the limit is fine and intended, then reveals the plan that makes it fine.
+19. *"ok i think we can do 1 now too... the reason is the context that we have in this session... now 2 and 3 can go to the next session as there im going to challenge the decissions... thats is what i meant by done in this session i even said lets persist all the stuff that we need to persist... sorry if it wasnt clear"*
+    He corrects a misunderstanding by quoting his own earlier words back, then takes the blame for it. Sample 11 corrects the reader's reading; this one points to what he already said and apologises.
+20. *"like in football... each player (instrument) will be have its rules, sound presence wise, then i can freely desing its sound playing by those rules..."*
+    He frames a whole idea with an image from outside the subject, and a parenthetical maps the image back in one word. Sample 15 uses an analogy as backing for a point; here the analogy is the idea.
+21. *"1. i see... ok from my way of seeing it is player for sure, but i see your recommendations... i mean... now that you put it that way for me feels that role is like player so in my head it makes more sense to picture it as a player... wdyt? would you push back?"*
+    He keeps his preference, credits the other view, shows how the reader's own framing fed his choice, and then asks for the pushback himself.
+22. *"i think is enough what you just said... it is clear to me... so when it comes to an album for instance its good to do some kind of mise en place of the stuff that will be constant"*
+    He turns down an offer of more by saying the explanation was enough, then says the idea back in an image of his own to test that he has it.
+23. *"i will choose the first one but having in mind that we are not going to reach perfection in [a design tool]... we will have it as reference the main rules will come from you reading the code and stuff that we migth put in the final prd... ok?"*
+    He picks one of two options and sets the weight of the result in the same sentence, before the work starts, with `ok?` to close.

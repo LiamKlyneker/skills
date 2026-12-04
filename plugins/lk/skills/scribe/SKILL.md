@@ -134,6 +134,8 @@ Every rule below is one Liam gave explicitly. They are user policy — follow th
 
     A spec page that Liam flags as official takes the plain register instead, per the tics-default bullet. The seed example lives in `references/corrections.md`.
 
+19. **A review comment may ask where a claim comes from before it judges the proposal.** In a PR review comment or a review reply, when a proposal rests on a claim and the PR does not show the source of that claim, the draft can ask for the source first. It is an open question about evidence, never a demand and never a hint that the author is wrong, so rules 9 and 10 still govern it. It is a permitted move, not a required one: when the PR shows the source, do not ask. Liam's own phrasings were typed to an agent: *"are those only from your llm knowledge..."*, *"from where that decission came"*, *"do we need to check what you said?"*. A draft softens them for a person, such as *"is this from the docs or from what we saw in the app? wdyt"*, and never carries "llm knowledge" into the comment.
+
 ## Reference samples (read these when uncertain)
 
 - **[references/liam-written-style.md](references/liam-written-style.md)** — full archive (~21k chars) of Liam's writing across all four registers, including a full technical blog post chapter, two UX case studies, several Slack PR announcements, casual replies, and personal notes. Read this when you need ground truth for a specific register or phrasing.

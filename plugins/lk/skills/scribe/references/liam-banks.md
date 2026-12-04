@@ -36,7 +36,8 @@ How the first words of the message start.
 - **`nitpick:`** — `sometimes` · PR comment only, a small point.
 - **`this is for later...`** — `rare` · PR comment only, a deferred point.
 - **`same here,`** — `rare` · PR comment only, the same point made again.
-- **`ok...` / `yes...`** — accepts the previous point and then moves on — `rare` · a reply only. *"ok... agree but a difference from the type those banks can be used randomized from its creation..."*, *"yes... for the [a control] too..."*
+- **`ok...`** — accepts the previous point and then moves on — `sometimes` · a reply only. *"ok... agree but a difference from the type those banks can be used randomized from its creation..."*
+- **`yes...`** — accepts the previous point and adds to it — `rare` · a reply only. *"yes... for the [a control] too..."*
 - **`so` after a mention or at the start** — `sometimes` · not on a spec page (rule 18). *"@Drews, Franciele so this one is not the G..."*
 - **`Again,`** — `rare` · Slack only, when the point was made before.
 - **`I looked at this one...` / `I checked this with...`** — `rare` · a spec-page reply only (rule 18).
@@ -49,6 +50,7 @@ How the message ends.
 - **`please` / `plis` on the ask** — `sometimes`. *"...and no JSX please"*, *"...suggestions and nitpicks plis."*
 - **`And that's it from me` / `thats it` / `that's pretty much it`** — `sometimes` · Slack only, a long post.
 - **end-of-thought emoji** — `sometimes` · Slack: `:slightly_smiling_face:`, `:joy:`; PR comment: only 🙌, ✅ or 😆 and only on praise, an approval or banter (rule 7).
+- **`sorry if it wasnt clear`** — after correcting how the reader understood him — `rare` · a reply only. *"...i even said lets persist all the stuff that we need to persist... sorry if it wasnt clear"*
 - **`thanks`** — `rare` · Slack only. *"...this specific part of our workflow, thanks :slightly_smiling_face:."*
 - **`cc @name @name`** — `rare` · Slack only, on its own line.
 - **`Till further notice :hand:`** — `rare` · an away message only (rule 2).
@@ -63,6 +65,7 @@ What softens a claim or turns it around.
 - **`maybe`** — `often`. *"maybe we can update the name to..."*, *"maybe in the future we can consider..."*
 - **`I'd suggest` / `I'd say` / `I'd pass`** — `sometimes`. *"I'd suggest to create a utility function"*. `I'd say` also closes a clause: *"if it doesnt harm to add some kind of extra register then its ok id say..."*
 - **`I'd argue here...`** — opens a disagreement with the previous point — `rare`. *"1. id argue here... i mean if we have a "[a translation key]" that just render Apply why we can have a "[another translation key]" that just render reset, and in german is always a 2 words thing?"*
+- **`I'd push back a lil on...`** — a partial disagreement right after agreeing — `rare`. *"agreed but id push back a lil on the [a library] thing..."*
 - **`if this is out of the scope of this PR...`** — `sometimes` · PR comment only.
 - **`idk`** — `sometimes`. *"idk how that works in azure tho"*, *"idk tbh"*
 - **`I mean`** — `sometimes` · Slack, Teams or casual. *"I mean lets reference it but we should move these files over there right?"*
@@ -79,6 +82,11 @@ What softens a claim or turns it around.
 - **`That being said...`** — `rare` · Slack only, a long post.
 - **`not gonna lie`** — `rare` · not in a PR comment.
 - **`tbh`** — `rare`.
+- **`correct me if I'm wrong`** — opens a question he half-knows the answer to — `rare`. *"correct me if i wrong on this one... but what is the indsutry standard to name custom hooks..."*
+- **`worst case scenario`** — shrinks the stakes of an agreement — `rare`. *"Worst case scenario, if they ask specifically for something like this we should include it, otherwise I’d say that let’s stick with the natural way that react-i18next works."*, *"worst case scneario wee are just recommending stuff change on implementation..."*
+- **`in any case`** — drops the detail he just gave and states the point that holds either way — `rare`. *"...seems a bit too much for the first version... in any case i can just add another player in the "exceptional" case where i need another type of settings/role."*
+- **`but still`** — grants the point and keeps his question or his position — `rare`. *"seems complex enough to be a different app... which i wont agree... but still we should find a  graceful way of merging what we have..."*
+- **`but wait...`** — pulls the scope back when his own example was taken further than he meant — `rare` · a reply only. *"ok but wait... i just said my use case... doesnt mean that we should support it now..."*
 
 ## Check-ins
 
@@ -93,6 +101,7 @@ The question that asks for the reader's side.
 - **`ykwim?` / `you know what I mean?`** — `rare` · casual only. *"like some times i just start directly liek "i was doing that"... ykwim?"*
 - **`what do you guys think on this one?`** — `rare` · Slack only.
 - **`Please share your thoughts about it`** — `rare` · Slack only, a long post.
+- **`would you push back?`** — invites the disagreement right after he states his preference — `rare`. *"...so in my head it makes more sense to picture it as a player... wdyt? would you push back?"*
 
 ## Intensifiers
 
@@ -106,6 +115,8 @@ What turns a word up.
 - **`af`** — `rare` · not in a PR comment, not on a spec page (rule 18). *"(guilty af)"*
 - **`tf` inside a phrase** — `rare` · Slack only, not on a spec page. *"prop tf drill"*
 - **`def`** — `rare` · casual only.
+- **`100%`** — `rare`. *"and that is 100% proved that will work or do we need to have a ticket of mini-poc or something?"*
+- **`by all means`** — a strong yes, after a condition — `rare`. *"if that can be achieved in a graceful way, meaning following the docs of the tools and stuff then by all means... lets do it"*
 
 ## Reactions
 
@@ -113,8 +124,11 @@ A short word that reacts to what someone else said or did.
 
 - **nothing** — `often`.
 - **`nice!`** — `sometimes` · PR reply after a suggestion was applied.
+- **`agreed` / `i agree` / `agreed on the rest`** — a reply to a list of points — `sometimes`. *"agreed on the rest"*, *"agreed with the three policies and both choices..."*
 - **`yep,`** — `rare`. *"yep, rule of 3, we need to move this..."*
-- **`agreed` / `agreed on the rest`** — a reply to a list of points — `rare`. *"agreed on the rest"*
 - **a lone 😆** — `rare` · PR reply to a joke only (rule 7).
 - **`hahahahah`** — `rare` · casual only.
 - **`omg`** — `rare` · casual only.
+- **`clear...`** — `rare` · a reply only. *"clear... next one then"*
+- **`i see...`** — takes in an explanation before he answers it — `rare` · a reply only. *"i see... ok from my way of seeing it is player for sure, but i see your recommendations..."*
+- **`ah ok...`** — a misunderstanding just cleared — `rare` · a reply only. *"ah ok... then yes have a different setthing per section seems a bit too much for the first version..."*
