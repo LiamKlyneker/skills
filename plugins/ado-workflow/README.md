@@ -12,6 +12,16 @@ invocation, and printing a final summary. It **composes no QA pass**, commits
 here, and `work-on-prd` files no `[QA]` issue either, which is the convergence
 that removed the adapter's QA-path convention from both trackers.
 
+Two inputs reach the loop through the spec. A grill whose only design source was
+screenshots gets a `## Design reference` section: the images stay on disk under
+`.claude/briefs/<ticket>/screenshots/`, and the worker opens each one before it
+writes code and compares its own screenshot with it before it commits. A brief's
+`## Fidelity ledger` replaces that section when one exists (ADR
+[0026](../../docs/adr/0026-design-work-enters-through-a-brief.md), amended). And
+a spec whose work stacks on an unmerged branch carries a `Base branch:` line, or
+`work-on-spec` takes `--base <branch>`: the spec branch starts from that branch,
+its pull request targets it, and `manual-qa` compares against it.
+
 The QA pair is why the plugin outgrew its bundle. `manual-qa` **composes** the
 pass on demand from what actually landed on the run's branch — the diff, the
 commits, the landed `[TASK]`s — as a short list of flows, drives it one flow at a

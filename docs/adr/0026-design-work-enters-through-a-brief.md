@@ -3,6 +3,12 @@
 - **Status**: Accepted
 - **Date**: 2026-11-08
 - **Context**: issue #257, which follows the library-repo brief from PRD #258
+- **Amended**: 2026-12-16 — on Azure DevOps, design screenshots may enter a spec directly, as its
+  `## Design reference` section, when a grill used them as its only design source
+  ([#366](https://github.com/LiamKlyneker/skills/issues/366)). The section carries paths to images
+  on disk, design node links and the grill's overrides, and no ledger rows. The brief stays the
+  route for per-element fidelity, and a spec with a brief's ledger carries no `## Design
+  reference`. Nothing is copied to the tracker on either route.
 
 ## Context
 
