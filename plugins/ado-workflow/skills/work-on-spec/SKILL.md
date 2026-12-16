@@ -15,7 +15,7 @@ a GitHub one.
 
 ## Invocation
 
-`/ado-workflow:work-on-spec <spec-url|id> [--gate=task|events|end] [--unattended]`
+`/ado-workflow:work-on-spec <spec-url|id> [--gate=task|events|end] [--base <branch>] [--unattended]`
 
 **Every skill in this plugin is namespaced**, on every route — installed from the
 marketplace or loaded with `claude --plugin-dir`: `/ado-workflow:work-on-spec`,
@@ -32,6 +32,9 @@ route provides.
     destructive/irreversible action · ambiguity.
   - `end` — pause only at QA (loop end).
   - Graduation path: task → events → end.
+- `--base <branch>` (optional) — the branch this spec's work stacks on, for a spec whose code
+  builds on another branch that has not merged yet. How it combines with the spec's own line and an
+  open pull request is Setup step 2.
 - **Regardless of gate**: a `[TASK]` with unmet `## External steps` always pauses and asks the
   human — except under `--unattended`, where it is skipped (Loop step 2). So does the Pending pause
   (`## Pending mode`), which `--unattended` turns into a Stop.
@@ -48,7 +51,7 @@ resolves one of three ways**, and the list below is exhaustive:
 |---|---|---|
 | **Continue** | a failed `[TASK]` (Loop step 9) · a deviation or an ambiguity the gate would pause on (Loop step 7) · a destructive or irreversible action (Loop step 7) | the `[TASK]` takes the **continue path** below, and the loop picks the next `[TASK]` |
 | **Skip** | a `[TASK]` with an unmet `## External steps` item (Loop step 2) | the `[TASK]` is not claimed and gets one `Skipped` line in the final print; the loop picks the next `[TASK]` |
-| **Stop** | no argument · the ADO MCP server cannot be reached or set up (*Readiness*) · a tool step the running server cannot perform (*Tool names come from the running server*) · zero `[TASK]`s · a cycle in `Blocked by` (Setup step 1) · a blocker outside this spec (Loop step 1) · the second consecutive failure (Loop step 9) · the Pending pause (`## Pending mode`) | print exactly what that stop prints today, then the **unattended exit** below |
+| **Stop** | no argument · the ADO MCP server cannot be reached or set up (*Readiness*) · a tool step the running server cannot perform (*Tool names come from the running server*) · zero `[TASK]`s · a cycle in `Blocked by` (Setup step 1) · a `--base` that differs from the open pull request's target, or a base that is already merged (Setup step 2) · a blocker outside this spec (Loop step 1) · the second consecutive failure (Loop step 9) · the Pending pause (`## Pending mode`) | print exactly what that stop prints today, then the **unattended exit** below |
 
 **The continue path**, for one `[TASK]`, in this order:
 
@@ -249,10 +252,9 @@ discarded by design.
    decides a pick alone. Every read passes `expand: "relations"` and **no** `fields` filter.
    Zero `[TASK]`s → tell the user to run `/ado-workflow:to-spec-tasks` first, stop. Cycle in
    `Blocked by` → report it, stop. Under `--unattended` both are a Stop (`### Unattended`).
-2. **Branch**: name it from the adapter's **branch pattern**, with the `[SPEC]` work-item id and
-   a slug from its title (e.g. `spec/<id>-<slug>`). Check it out if it exists (local or remote),
-   else create it from an up-to-date default branch. One branch per spec, on both a cold start
-   and a resume — the pattern is what makes the resume find the same branch.
+2. **Branch and base**: name the branch from the adapter's **branch pattern**, with the `[SPEC]`
+   work-item id and a slug from its title (e.g. `spec/<id>-<slug>`). One branch per spec, on both
+   a cold start and a resume — the pattern is what makes the resume find the same branch.
 
    **Strip the title's prefix before slugging** — slug `dark-mode`, never `spec-dark-mode`. A
    `[SPEC]` title always carries one here, so this is not an edge case; and a run whose computed
@@ -260,11 +262,50 @@ discarded by design.
    request, reconstructs zero commits, and re-runs every landed `[TASK]` without erroring. Strip
    any leading `[…]` bracket group rather than the literal string, so an adapter naming a
    different prefix is handled too.
-3. **Pull request** (one per spec): list the repository's open pull requests for this source
-   branch — **repo project + repository, not the work-item project**. If one exists, adopt it;
-   **never open a second**. If none exists, push (empty commit `spec AB#<id>: loop start` if the
-   branch has no commits ahead) and create it with `isDraft: true`, targeting the adapter's
-   default branch.
+
+   **Resolve the base**, the branch the spec branch starts from and its pull request targets. This
+   is the one rule for `<base>` everywhere in this skill. List the repository's open pull requests
+   whose source is the spec branch — **repo project + repository, not the work-item project**.
+   The list needs only the name, so it runs before any checkout, and step 3 adopts what it finds.
+
+   - **An open pull request exists** → its target branch is the base. A `--base` naming a
+     different branch is a stop that names both branches and the pull request. The spec's
+     `Base branch:` line is ignored.
+   - **None exists** → `--base`, else the spec's `Base branch:` line, else the adapter's default
+     branch.
+
+   <!-- String contract: `to-spec`'s template writes the `Base branch:` line. Change its form here
+   and change it there in the same commit. -->
+   The spec's line is its description's first line, when that line's whole text, with any HTML
+   tags dropped, is `Base branch: <branch>`. It exists because an unattended caller passes no `--base`.
+
+   **A merged base.** Only when the base is not the default branch, check once: is the base
+   branch gone from the remote (`git ls-remote --exit-code --heads origin <base>` exits 2), or does
+   a completed pull request have the base as its source while no active one does (the repository's
+   pull requests whose source is `refs/heads/<base>`, by status)? Either is a stop. The loop
+   repairs nothing itself: no retargeting, no merge, no rebase. With an open pull request, print
+   exactly:
+
+   ```
+   Stopped: the base branch <base> is already merged.
+   1. Change the pull request target to <default-branch>.
+   2. Run: git fetch origin && git checkout <spec-branch> && git merge origin/<default-branch> && git push
+   3. Resume with: /ado-workflow:work-on-spec <spec-id>
+   ```
+
+   With no open pull request, drop line 1, keep line 2 only when the spec branch already exists,
+   and end with `Resume with: /ado-workflow:work-on-spec <spec-id> --base <default-branch>`. When
+   the base is gone from the remote and no completed pull request merged it, the name may be wrong,
+   so the first line reads `Stopped: the base branch <base> is not on the remote, and no completed
+   pull request merged it — check the name.` and the remedy lines follow as above.
+
+   Then check the spec branch out if it exists (local or remote), else `git fetch origin <base>`
+   and create it from `origin/<base>`. **The loop never merges new commits from an open base into
+   the spec branch**; that is the human's.
+3. **Pull request** (one per spec): if step 2 found an open pull request for this source branch,
+   adopt it; **never open a second**. If none exists, push (empty commit
+   `spec AB#<id>: loop start` if the branch has no commits ahead of `origin/<base>`) and create it
+   with `isDraft: true`, targeting `<base>`, against the **repo project + repository**.
 
    **The body is the team's template plus the loop's own block, from the first push.** There is
    no later presentation step: what the loop opens is what the team reviews.
@@ -327,12 +368,12 @@ discarded by design.
 4. **Reconstruct**: a `[TASK]` is done ⇔ a commit referencing it exists on the branch. **Board
    state is cache; commits are truth.** The reference lives in the commit *body* (normative form
    in [`../../agents/spec-worker.md`](../../agents/spec-worker.md) mandate 6), so grep the full
-   message, not the subject, against the fetched default branch rather than the local one, which
+   message, not the subject, against the fetched base (step 2) rather than the local one, which
    can be behind the remote on a resume:
 
    ```bash
-   git fetch origin <default-branch>
-   git log origin/<default-branch>..<spec-branch> -E --grep="AB#<id>([^0-9]|$)" --oneline
+   git fetch origin <base>
+   git log origin/<base>..<spec-branch> -E --grep="AB#<id>([^0-9]|$)" --oneline
    ```
 
    The `([^0-9]|$)` guard is load-bearing: a bare `AB#12` pattern also matches `AB#1234`, which
@@ -471,6 +512,13 @@ transition anything.
    the per-ledger-row self-audit table, with no row marked deviated and left without a reason. A
    report missing either is judged **not done** and takes step 9's failure path, exactly like a
    failed L2.
+
+   **The parallel check when it carries `## Design reference (in scope)` instead.** The report
+   must contain the evidence line `read N design images`, N the number of images the section
+   lists, and one comparison row per listed image, with no difference left without a reason.
+   Any of these missing is **not done**, step 9. A comparison reported `not done` because the
+   adapter's L3 gives no screenshot is accepted: it gets a `Deviated` line in the final summary,
+   and it is not a deviation the gate pauses on.
 7. **Gate** per `--gate` mode (see Invocation). On pause: present the report + your judgement,
    wait for the human. **Under `--unattended` there is no pause**: a deviation or an ambiguity
    the gate would pause on, on a `[TASK]` whose commit landed, takes the continue path

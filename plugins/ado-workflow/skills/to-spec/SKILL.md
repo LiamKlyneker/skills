@@ -106,6 +106,17 @@ Nothing else changes: the `[SPEC]` is written the same way. A filled adapter pri
    classes byte-intact. Without a block in the conversation, leave an existing `## Readiness`
    untouched. The body goes through `action: "update"` as HTML, so re-emit the whole section on
    every UPDATE as `<ul>`/`<li>` markup, per the emission rule in step 4.
+10. **Merge `## Design reference` rows by Image path, later grill wins**, the way rule 7 merges
+    ledger rows. Its overrides accumulate like rule 4's sections: drop one only when this grill
+    supersedes it. Re-emit the whole section as HTML on every UPDATE, per the emission rule in
+    step 4. When this grill brings a brief's `## Fidelity ledger` to a spec that carries
+    `## Design reference`, the ledger replaces that section, heading and all, and the final print
+    names the replacement as a deviation. When this grill used screenshots only and the spec
+    already carries a ledger, write no `## Design reference`, and print a deviation that names the
+    images not carried.
+11. **Leave the `Base branch:` line byte-intact** unless this grill settled a different base. Then
+    replace the line, or remove it when the work no longer stacks. A grill that settles stacked
+    work on a spec with no line adds it, as step 4 places it.
 
 UPDATE mode stays useful after `to-spec-tasks` has run: a spec that keeps absorbing detail is
 what keeps the `[TASK]` bodies slim, because they point at the spec instead of restating it.
@@ -195,7 +206,47 @@ list into one run of plain text with no error anywhere. The `<ul>` markup surviv
 `format: "Markdown"` create and every HTML fallback after it. Escape `<` and `>` inside item text
 per §1.
 
+**How the `## Design reference` section is built.** Only when the grill used design screenshots and
+no design brief:
+
+- **Save each image the grill relied on** to
+  `<repo-root>/.claude/briefs/<ticket>/screenshots/<image-id>.<ext>`, the folder `figma-to-brief`
+  uses. `<ticket>` is the lead work item's id, its ticket key per
+  [`_shared/ticket-source.md`](../_shared/ticket-source.md) §3. `<image-id>` is a slug of what the
+  image shows, such as `order-list-empty`, and `<ext>` is the file's own extension. Copy the file
+  the grill read, or download it while its url still answers. An image with no file left to copy,
+  such as one pasted into the chat or behind an expired url, is exported again from its design node
+  when a design tool that writes a file is reachable. Otherwise its row still names the path it
+  should be at, and the final print carries one deviation line naming the image and that path.
+- **The folder must be git-ignored**, because `work-on-spec` discards untracked files with
+  `git clean -fd`, and that deletes every untracked file git does not ignore. Before the first
+  copy, run `git check-ignore -q .claude/briefs/<ticket>/screenshots/<image-id>.<ext>`. When it
+  fails, add the line `/.claude/briefs/` to the file `git rev-parse --git-path info/exclude`
+  names, never to `.gitignore`, and run the check again. A check that still fails is a stop, before
+  anything is published.
+- **Nothing reaches the tracker**: no attachment, no image tag, no image url, as in the Figma
+  variant of `../_shared/fidelity-ledger.md` §3. A human who wants to see a design opens its node
+  link.
+
+Emit it as HTML, for the reason the two rules above give: a `<table>` with one `<tr>` of three
+`<th>` cells (Image, Design node, Use), then one `<tr>` per image. Image is the repo-relative path
+in `<code>`; Design node is the node link, or `no link`; Use says which part of which screen, in
+which state, the image is the target for. Under the table, an `<h3>Overrides</h3>` and a `<ul>`
+with one `<li>` per grill decision that overrides the images, each naming the path of every image
+it overrides.
+
+<!-- String contract: this template is the only writer of the `Base branch:` line. `work-on-spec`
+Setup step 2 parses it and `to-spec-tasks` step 3 reads it. Reword it, move it off the body's
+first line or decorate it, and change both readers in the same commit. -->
+
 <spec-template>
+
+Base branch: <branch>
+
+Only when the grill settled that this work stacks on another branch, so it starts from that branch
+and its pull request targets it. Write the branch name bare: no backticks, no link. Omit the line
+for ordinary work. It is the first line of the body, outside every section, so a section merge
+never touches it.
 
 ## Scope
 
@@ -230,8 +281,8 @@ short rationale — enough context so the next session doesn't waste tokens redi
 Only for specs whose design source was a **design brief** with a `## Fidelity ledger`. The brief's
 rows for everything this spec covers, pasted verbatim with every column, plus the Decision column —
 built per `../_shared/fidelity-ledger.md` §1. This table is the facts, and nothing else in the body
-substitutes for it. The ADO spec template carries no `## Design reference` pointer table, so this
-section is the only design surface the spec has: it holds the rows and the pin line both.
+substitutes for it. A spec with this section has no `## Design reference`, so this section is the
+only design surface the spec has: it holds the rows and the pin line both.
 
 Emitted as HTML `<table>` markup with eleven `<th>` cells, per the emission rule above.
 
@@ -240,6 +291,14 @@ One line above the table pins what the rows are true at:
 Pinned at figma `<fileKey>` · node `<nodeId>` · version `<versionId or YYYY-MM-DD>` · brief `<path>`.
 
 Omit the section for specs with no brief.
+
+## Design reference
+
+Only for specs whose grill used design screenshots and no design brief. A spec with a
+`## Fidelity ledger` has no `## Design reference`: the brief wins. One row per image, then the
+overrides, built and emitted per *How the `## Design reference` section is built* above.
+
+Omit the section for specs with no screenshots.
 
 ## Readiness
 
@@ -320,7 +379,7 @@ Filter: `../_shared/final-prints.md`. The `[SPEC]` is one click away and carries
 
 **No scope line, no list of sections merged, no roll-call of the followers linked** — the sidebar shows every one of them, and §5 already verified each link as it landed.
 
-Above the command line, a line per **deviation**: something merged, dropped or reshaped in a way the human would not predict from the conversation they just had — an UPDATE that superseded existing content, a section left deliberately empty, a follower that could **not** be linked. That last one is an escalation and prints even when nothing else does; the protected class in the shared filter is never a conciseness cut.
+Above the command line, a line per **deviation**: something merged, dropped or reshaped in a way the human would not predict from the conversation they just had — an UPDATE that superseded existing content, a ledger that replaced a `## Design reference`, a design image with no file at its path, a section left deliberately empty, a follower that could **not** be linked. That last one is an escalation and prints even when nothing else does; the protected class in the shared filter is never a conciseness cut.
 
 ## Stops here
 

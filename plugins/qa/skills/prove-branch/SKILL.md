@@ -94,21 +94,24 @@ found from the branch. The criteria come from the product source the ticket reac
 
 ### First, read the branch
 
-First fetch the default branch, `git fetch origin <default-branch>`, with `<default-branch>` from
-`## Repo`. A fetch moves only the remote-tracking ref, never the working tree, so it needs no yes. A
-fetch that fails is a stop: say so. **Every range in this skill compares against
-`origin/<default-branch>`, never the local ref.** A local default branch behind the remote puts
-commits that already merged into the range, and their `(#N)` suffixes read as tickets.
-
-Then three reads, all read-only, before any key is tried:
+Four reads, all read-only and in this order, before any key is tried:
 
 - the branch: `git branch --show-current`. An empty result is a detached `HEAD` — stop, say so.
-- the commit subjects on the branch: `git log origin/<default-branch>..HEAD --format='%s'`.
-- the **open pull requests whose head is this branch**:
-  - `github`: `gh pr list --repo <owner>/<repo> --state open --head <branch> --json number,headRefName,headRefOid,title,body,url`
+- the **open pull requests whose head is this branch**, each with its target branch:
+  - `github`: `gh pr list --repo <owner>/<repo> --state open --head <branch> --json number,headRefName,headRefOid,baseRefName,title,body,url`
   - `azure-devops`: `mcp__ado__repo_pull_request` listing active pull requests whose source branch
     is `refs/heads/<branch>`, against the **repo project** and **repository** — never the
-    work-item project.
+    work-item project. The target branch is each one's `targetRefName`, without `refs/heads/`.
+- the **base**, `git fetch origin <base>`. **`<base>` is the target branch of the branch's open
+  pull request**, so a branch stacked on another branch compares against that branch; with no
+  open pull request, or several, it is the default branch from `## Repo`. With several, once
+  *Say what was picked* names the run's pull request, `<base>` becomes that pull request's target:
+  fetch it then, and every later range uses it. A fetch moves only the remote-tracking ref, never
+  the working tree, so it needs no yes. A fetch that fails is a stop: say so. **Every range in
+  this skill compares against `origin/<base>`, never the local ref.** A local branch behind the
+  remote puts commits that already merged into the range, and their `(#N)` suffixes read as
+  tickets.
+- the commit subjects on the branch: `git log origin/<base>..HEAD --format='%s'`.
 
 None of these is a stop on its own result. A branch with no pull request still runs the keys, so
 the stop that follows can say everything the branch did and did not carry.
@@ -221,8 +224,8 @@ Before reading the target, confirm and say what you found:
 - the pull request's head branch is the one checked out (`git branch --show-current`);
 - the pull request is open — `github`: `gh pr view <n> --repo <owner>/<repo> --json state,isDraft,headRefOid`; `azure-devops`: the pull request's status from `mcp__ado__repo_pull_request`;
 - the tree is clean (`git status --short`);
-- the ref every range compares against: `origin/<default-branch>`, fetched in *First, read the
-  branch*;
+- the ref every range compares against: `origin/<base>`, fetched in *First, read the branch*,
+  and which branch `<base>` is;
 - the pull request's head commit is `HEAD` (`git rev-parse HEAD`) — a local commit that is not
   pushed is a commit the preview cannot have built.
 
@@ -397,7 +400,7 @@ section of the description or body headed `Out of Scope`, in any heading level o
 with neither sets no limit. The items are handed to `## Composing the flows`, which they limit.
 
 **The diff is the authority.** Read it — `github`: `gh pr diff <n> --repo <owner>/<repo>`;
-`azure-devops`: `git diff origin/<default-branch>...HEAD`, since the MCP exposes no diff tool. Any planned
+`azure-devops`: `git diff origin/<base>...HEAD`, since the MCP exposes no diff tool. Any planned
 `## QA notes` in a child issue was written before the code existed; read it for intent and let the
 diff overrule it.
 
@@ -429,7 +432,7 @@ one of those files seem to disagree, that file wins.
 
 ### The touched page folders
 
-List the changed paths with `git diff --name-only origin/<default-branch>...HEAD`. A **page folder** is a
+List the changed paths with `git diff --name-only origin/<base>...HEAD`. A **page folder** is a
 folder holding a route entry file that the framework renders as a page. Each changed path belongs to
 its nearest page folder at or above it: a change under `app/shelves/components/` touches the page
 folder `app/shelves`. A changed path with no page folder above it is shared code, and
@@ -464,7 +467,7 @@ follows the symbol, never the file**: a general utilities file holds many symbol
 trace would reach every page that imports any of them.
 
 1. **Name the changed symbols.** Read the diff of each such path
-   (`git diff origin/<default-branch>...HEAD -- <path>`) and list the exported declarations whose
+   (`git diff origin/<base>...HEAD -- <path>`) and list the exported declarations whose
    lines changed, each with its path. A declaration the diff does not touch adds nothing, even beside
    one that changed. A changed path that declares nothing a page can import — a script, a
    configuration file, a test, a document — has no symbol and reaches no page.

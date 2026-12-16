@@ -48,7 +48,7 @@ things and nothing else:
 
 | Adapter section | What for |
 |---|---|
-| `## Repo` → `### Azure DevOps` | organisation, **work-item project**, **repo project + repository**, work-item type, board states, **branch pattern**, default branch, title prefixes, related repos |
+| `## Repo` → `### Azure DevOps` | organisation, **work-item project**, **repo project + repository**, work-item type, board states, **branch pattern**, title prefixes, related repos |
 | `## Commands` | how to launch, build and check the thing — the sub-steps the driver can verify itself |
 | `## Verify ladder` | **L5**, which defines what a sub-step must name to be executable at all, and **L2/L3**, which define what the driver can verify without the human |
 | `## Sources of truth` | the **project explorer agent** for on-demand elaboration — `Explore` where it says None |
@@ -122,7 +122,10 @@ the adapter's **branch pattern** plus this `[SPEC]`'s id computes to — and a m
 stop, not a search. A `[SPEC]` whose run cannot be located is a `[SPEC]` this skill cannot compose a
 pass for, and saying so is the correct outcome.
 
-Then **say which PR you picked** — id, source branch, title — before reading anything else.
+Then **say which PR you picked** — id, source branch, target branch, title — before reading
+anything else. Its target branch, without the `refs/heads/` prefix, is **`<base>`**: the branch the
+run started from, which is the adapter's default branch unless the run stacked on another branch.
+Every range below compares against `origin/<base>`.
 
 ## Composing the pass
 
@@ -134,8 +137,8 @@ checkout, not the MCP** — the server exposes no diff tool, and the branch is c
 
 | Read | How | What it is |
 |---|---|---|
-| the diff | `git diff origin/<default-branch>...<spec-branch>` | **the as-built record** — the only authority on what there is to test |
-| the commits | `git log origin/<default-branch>..<spec-branch> --format='%H %s%n%b'` | attribution: the `AB#<id>` reference in each commit **body** says which `[TASK]` owns that code |
+| the diff | `git diff origin/<base>...<spec-branch>` | **the as-built record** — the only authority on what there is to test |
+| the commits | `git log origin/<base>..<spec-branch> --format='%H %s%n%b'` | attribution: the `AB#<id>` reference in each commit **body** says which `[TASK]` owns that code |
 | the landed `[TASK]`s | the `[SPEC]`'s siblings per [`../_shared/ado-eligibility.md`](../_shared/ado-eligibility.md) §2–3, kept where a commit on the branch references them | which slices are in this run at all |
 | each `[TASK]`'s description | already in hand from that walk | acceptance criteria and planned `## QA notes` |
 
@@ -210,10 +213,10 @@ Before presenting flow 1, confirm and say what you found:
   **branch pattern** plus the `[SPEC]` id says what it should be;
 - the pull request is open and still a draft;
 - the tree is clean (`git status --short`);
-- the default branch is fetched (`git fetch origin <default-branch>`), and the diff and the
-  commits compare against `origin/<default-branch>`, never the local ref. A local default branch
-  behind the remote puts commits that already merged into the range. A fetch moves only the
-  remote-tracking ref, never the working tree, so it needs no yes.
+- the base is fetched (`git fetch origin <base>`), and the diff and the commits compare against
+  `origin/<base>`, never the local ref. A local base branch behind the remote puts commits that
+  already merged into the range. A fetch moves only the remote-tracking ref, never the working
+  tree, so it needs no yes.
 
 Anything unexpected — dirty tree, detached HEAD, a completed pull request, the wrong branch, a
 failed fetch — **say

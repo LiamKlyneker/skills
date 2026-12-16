@@ -130,6 +130,10 @@ decision in what the code looks like **now**: a spec can be days or weeks old, a
 UPDATE mode may have enriched it since. The spec's own prose is a record of decisions, not a
 report on the current tree.
 
+When the spec body starts with a `Base branch:` line (`to-spec`'s template), the code the spec builds
+on is on that branch, not on the default branch. Run `git fetch origin <base>` and read each file as
+it stands at `origin/<base>` (`git show origin/<base>:<path>`), not from the working tree.
+
 The spec carries no splitting advice to read — it stopped carrying any, because a spec always
 produces at least one `[TASK]` and the cut is decided here against real code.
 
@@ -143,6 +147,14 @@ a licence to duplicate it.
 Read the brief named in the spec's pin line as well. The screenshot blocks carry the PNG paths
 `../_shared/fidelity-ledger.md` §3 names, so confirm each of those PNGs is on disk before the
 task cites it.
+
+Read the spec's `## Design reference` section if present: one row per design image, with its path,
+its design node link and its use, then the overrides. Confirm each image is on disk at its path,
+resolved against `<repo-root>`, before any `[TASK]` is created. A missing image is a stop: name its
+path and its node link, so the human can export it to that path again and run this skill again.
+Every **User-visible: y** slice whose screens an image shows takes that image in its
+`## Design reference (in scope)` section (see the template). Unlike a ledger row, one image can go to
+more than one slice.
 
 Read the spec's `## Readiness` section if present. Route each item to the place `work-on-spec`
 already reads, by class:
@@ -245,12 +257,14 @@ back-reference, is invisible to every downstream skill.
 
 <!-- String contract: this template is the NORMATIVE copy of the `[TASK]` body contract. It is
 the sole writer of the `Spec:` line and of the `## External steps`, `## What to build`,
-`## Worker context`, `## QA notes`, `## Fidelity ledger (in scope)`, `## Acceptance criteria` and
-`## Blocked by` headings, plus the two "None…" sentinel phrases below.
+`## Worker context`, `## QA notes`, `## Fidelity ledger (in scope)`,
+`## Design reference (in scope)`, `## Acceptance criteria` and `## Blocked by` headings, plus the
+two "None…" sentinel phrases below.
 `../_shared/ado-eligibility.md` parses the `Spec:` line,
 `## External steps` and `## Blocked by` verbatim; `next-task-to-implement` reads them through
-it; `work-on-spec` consumes `## Worker context` and `## QA notes` when it briefs a `spec-worker`.
-Reword a heading or a sentinel here and you must change it in all three. -->
+it; `work-on-spec` consumes `## Worker context` and `## QA notes` when it briefs a `spec-worker`,
+and its Loop step 6 and `spec-worker` mandate 3 key on the two `(in scope)` headings.
+Reword a heading or a sentinel here and you must change it in every one of them. -->
 
 <task-template>
 
@@ -294,6 +308,28 @@ Then, under the list:
 
 Omit the whole section for a slice with no ledger rows.
 
+## Design reference (in scope)
+
+For **User-visible: y** slices whose `[SPEC]` carries a `## Design reference`. The section points at
+the spec's overrides and copies none of them. In order:
+
+- The pointer line, exactly this shape:
+  `Images: [SPEC] #<spec-id> rev <rev> → ## Design reference`
+  with the revision recorded in step 1.
+- The sentence: "Read every image below as an image before implementing. The overrides in the
+  spec's `## Design reference` that name these images apply."
+- One block per image whose screens this slice builds, each value copied from the spec's row, one
+  paragraph per line so the three do not run together:
+
+  Image: `.claude/briefs/<ticket>/screenshots/<image-id>.<ext>`
+
+  Design node: <the node link, or `no link`>
+
+  Use: <the row's Use cell>
+
+The path is repo-relative in a tracker `[TASK]` and in a `--out` file alike. Omit the whole section
+for a slice that uses no image.
+
 ## Worker context
 
 Deliberately slim, and **slice-local only** — facts that belong to this slice and cannot drift:
@@ -327,6 +363,9 @@ composes the pass from the branch later and lets the diff overrule them — so w
 - [ ] (User-visible: y tasks) A row whose Decision or Instruction says the element is not built
   takes the `absent from the app` form, per `../_shared/fidelity-ledger.md` §5:
   `pair <state-id> vs app — absent from the app — <Element> — <the row's Layout facts, verbatim>`
+- [ ] (tasks with a `## Design reference (in scope)` section) One checkbox per image in that
+  section:
+  `image <path> vs app — the app's screenshot matches the image, apart from the spec's overrides that name it`
 
 ## Blocked by
 
@@ -346,9 +385,10 @@ A verify command, a user-visible flag and QA steps are the exceptions: they desc
 not the architecture, so the spec changing underneath them cannot falsify them.
 
 The fidelity ledger rows stay on the `[SPEC]` for the same reason, and the `[TASK]` names them by
-Element and States only. The pointer's revision is what lets a reader recover the rows as they
-stood when the slice was cut: `mcp__ado__wit_work_item` reads a work item `asOf` a point in time,
-and its revision history lists every earlier body.
+Element and States only. So do the `## Design reference` overrides: the `[TASK]` names the images
+and says which overrides apply, never what they say. The pointer's revision is what lets a reader
+recover the rows as they stood when the slice was cut: `mcp__ado__wit_work_item` reads a work item
+`asOf` a point in time, and its revision history lists every earlier body.
 
 **Sprint plan row.** When the `[SPEC]` carries `## Readiness` with no item marked `open`, the
 `[TASK]`s were created (not written with `--out`), and a sprint plan file exists at the root of

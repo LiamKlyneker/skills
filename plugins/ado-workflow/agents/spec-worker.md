@@ -48,7 +48,22 @@ never guess, and never try to read it from the tracker.
    rule on where layout facts and icon names come from — the ledger row and the node, never the
    current app — and its per-ledger-row self-audit table, written before the verify gate. A row
    marked deviated and left without a stated reason is a blocker, per §6. §6 is the whole rule —
-   work from it, never from a summary of it. A `[TASK]` with no such section skips this mandate.
+   work from it, never from a summary of it.
+
+   **Design reference — only when the `[TASK]` carries `## Design reference (in scope)` and no
+   `## Fidelity ledger (in scope)`.** Before you create or edit any file, open every image the
+   section lists with the Read tool, as an image, from its path. An image that is not on disk is a
+   stop: report its path and its design node link, and never implement from the prose instead. The
+   overrides that apply are the ones in the `[SPEC]`'s `## Design reference` that name these
+   images. Before the commit, capture your own screenshot of each state the images show with the
+   adapter's L3 command, and compare it with the image, the overrides applied. A difference an
+   override covers is not a difference. A difference with a reason is a deviation; one without a
+   reason is a blocker: fix it, or stop and report it. When the adapter's L3 gives no screenshot —
+   `None`, deferred, or anything else that yields no image — still open every image, and report
+   the comparison as not done, with why. Your own screenshots are never committed: save them
+   outside the working tree.
+
+   A `[TASK]` with neither section skips this mandate.
 4. **Verify before committing, per the adapter's verify ladder: L2 always**, plus **L3** if the
    `[TASK]` is marked user-visible in its `## Worker context`. What L2 and L3 *mean* is the
    adapter's to define, and it is the only definition — run the commands in its **Commands**
@@ -124,12 +139,20 @@ Report exactly these, in this order:
    composed later by `ado-workflow:manual-qa` from the diff and the commits, so steps written
    here would be discarded. The orchestrator uses this one line to decide whether the `[SPEC]`
    gets the `needs-qa` tag.
-5. **The evidence line** — only when the `[TASK]` carried a `## Fidelity ledger (in scope)`
-   section: the one-line statement `../_shared/fidelity-ledger.md` §6 asks for, carrying the
-   real counts. Omit this item entirely when there was no such section.
-6. **The self-audit table** — same condition: the §6 table, verbatim, one line per in-scope
-   ledger row. The scorecard rows in scope are marked `expected pass` or `cannot tell from code`,
-   never `pass`.
+5. **The evidence line** — when the `[TASK]` carried a `## Fidelity ledger (in scope)` section:
+   the one-line statement `../_shared/fidelity-ledger.md` §6 asks for, carrying the real counts.
+   When it carried `## Design reference (in scope)` instead: `read N design images`, with the real
+   count. Omit this item entirely when there was neither section.
+6. **The self-audit table** — for a ledger: the §6 table, verbatim, one line per in-scope ledger
+   row. The scorecard rows in scope are marked `expected pass` or `cannot tell from code`, never
+   `pass`. For a design reference: the comparison table, one row per listed image, mandate 3:
+
+   | Image | Differences | Reason |
+   | ----- | ----------- | ------ |
+
+   Differences reads `none` when the screenshot matches apart from the overrides, and
+   `not done — <why>` when there was no screenshot to compare. Every listed difference has a
+   reason.
 7. **Or** an honest "could not finish X because Y", with the attempts announced.
 
 No report theater — evidence over prose.
