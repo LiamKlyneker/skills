@@ -30,10 +30,14 @@ FUNCTION_DECL = re.compile(
 )
 EXPORT_LIST = re.compile(r"^\s*export\s*\{(?P<body>[^}]*)\}", re.M | re.S)
 PROPS_REF = re.compile(r"\b(?P<props>\w*Props)\b")
+# The gap before `{` must not cross a line or a `;`: a brace-less alias would otherwise
+# take the body of whichever declaration opens the next brace.
 INTERFACE_BLOCK = re.compile(
-    r"^\s*(?:declare\s+)?(?:interface|type)\s+(?P<name>\w*Props)\b[^{]*\{(?P<body>.*?)^\s*\}",
+    r"^\s*(?:declare\s+)?(?:interface|type)\s+(?P<name>\w*Props)\b[^{\n;]*\{(?P<body>.*?)^\s*\}",
     re.M | re.S,
 )
+PROPS_DECL = re.compile(r"^\s*(?:declare\s+)?(?:interface|type)\s+(?P<name>\w*Props)\b", re.M)
+TYPE_ALIAS = re.compile(r"^\s*(?:declare\s+)?type\s+(?P<name>\w+)\s*=\s*(?P<rhs>[^;]*);", re.M)
 PROP_LINE = re.compile(r"^\s*(?P<name>\w+)(?P<optional>\?)?\s*:\s*(?P<type>[^;]+);", re.M)
 STRING_LITERAL = re.compile(r"""['"]([^'"]+)['"]""")
 
@@ -81,22 +85,49 @@ def props_blocks(src: str) -> dict[str, str]:
     return {m.group("name"): m.group("body") for m in INTERFACE_BLOCK.finditer(src)}
 
 
-def axes_from_props(body: str) -> tuple[list[tuple[str, list[str]]], list[str]]:
+def literal_union(type_text: str) -> list[str] | None:
+    """The literals of a type made of string literals and nothing else, or None."""
+    literals = STRING_LITERAL.findall(type_text)
+    stripped = STRING_LITERAL.sub("", type_text)
+    # A union of literals leaves only separators behind once the literals are removed.
+    if literals and not re.search(r"[A-Za-z]", stripped):
+        return literals
+    return None
+
+
+def literal_aliases(src: str) -> dict[str, list[str]]:
+    """Every alias in the file whose right-hand side is a union of string literals only.
+
+    An alias composed from another alias, a generic or an intersection is not included.
+    """
+    aliases: dict[str, list[str]] = {}
+    for m in TYPE_ALIAS.finditer(src):
+        literals = literal_union(m.group("rhs"))
+        if literals is not None:
+            aliases[m.group("name")] = literals
+    return aliases
+
+
+def axes_from_props(
+    body: str, aliases: dict[str, list[str]] | None = None
+) -> tuple[list[tuple[str, list[str]]], list[str]]:
     """Split a props body into enumerable axes and props whose values are unbounded.
 
     Only a union of string literals is a closed set. `variant?: string` is the first of the
     five known static-reading failures wearing a type annotation, so it is reported as
-    unresolved rather than recorded as an axis with no values.
+    unresolved rather than recorded as an axis with no values. A prop typed by a bare name
+    found in `aliases` takes that alias's values.
     """
+    aliases = aliases or {}
     axes: list[tuple[str, list[str]]] = []
     open_ended: list[str] = []
     for prop in PROP_LINE.finditer(body):
         name, ptype = prop.group("name"), prop.group("type").strip()
-        literals = STRING_LITERAL.findall(ptype)
-        stripped = STRING_LITERAL.sub("", ptype)
-        # A union of literals leaves only separators behind once the literals are removed.
-        if literals and not re.search(r"[A-Za-z]", stripped):
+        literals = literal_union(ptype)
+        if literals is not None:
             axes.append((name, literals))
+        elif ptype in aliases:
+            axes.append((name, aliases[ptype]))
         elif re.fullmatch(r"string", ptype) and name in {
             "variant",
             "size",
@@ -113,6 +144,8 @@ def axes_from_props(body: str) -> tuple[list[tuple[str, list[str]]], list[str]]:
 def collect_components(src: str, subpath: str, icons: set[str]) -> tuple[list[dict], list[str]]:
     public = exported_names(src)
     blocks = props_blocks(src)
+    declared = {m.group("name") for m in PROPS_DECL.finditer(src)}
+    aliases = literal_aliases(src)
     unresolved: list[str] = []
     found: dict[str, dict] = {}
 
@@ -124,12 +157,18 @@ def collect_components(src: str, subpath: str, icons: set[str]) -> tuple[list[di
         ref = PROPS_REF.search(type_text)
         axes: list[tuple[str, list[str]]] = []
         if ref and ref.group("props") in blocks:
-            axes, open_ended = axes_from_props(blocks[ref.group("props")])
+            axes, open_ended = axes_from_props(blocks[ref.group("props")], aliases)
             for prop in open_ended:
                 unresolved.append(
                     f"`{name}` declares `{prop}` as an unbounded `string` — the legal set is "
                     f"declared somewhere other than the signature. Ask for the exact values."
                 )
+        elif ref and ref.group("props") in declared:
+            unresolved.append(
+                f"`{name}` refers to `{ref.group('props')}`, which is an alias without a body "
+                f"of its own — its variant axes could not be read. Read them from the types "
+                f"it is composed from."
+            )
         elif ref:
             unresolved.append(
                 f"`{name}` refers to `{ref.group('props')}`, which is not declared in this "
