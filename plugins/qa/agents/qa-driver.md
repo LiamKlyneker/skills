@@ -36,7 +36,9 @@ Your prompt must supply:
   `look`, and every sub-step of it is read-only (mandate 10); or `setup`, and it makes an item on
   staging under the write rules (mandate 11). A setup flow's sub-steps each name their app and
   role, the screen by its name, and mark each name to type as a name. In any flow whose sub-steps
-  cross apps, every sub-step names its app;
+  cross apps, every sub-step names its app. A sub-step can carry the mark `block:` (mandate 13),
+  `measure:` (mandate 14) or `(expected from the code)`, which is for the grader and changes nothing
+  you do;
 - **the role** the flow signs in as, and the **absolute path to that role's saved session**, a
   Playwright storage-state file. A flow that signs in as several roles gets one path per role, and
   each sub-step names its role;
@@ -55,9 +57,12 @@ If any is missing, or arrives as an unresolved `<placeholder>`, stop and report
 1. **Playwright is the hand on the browser, not a test framework.** Use the Playwright MCP tools —
    `browser_navigate`, `browser_snapshot`, `browser_click`, `browser_type`, `browser_select_option`,
    `browser_take_screenshot`, `browser_console_messages`, `browser_network_requests` and the like.
-   Write no Playwright code, no test file and no script, anywhere.
+   Write no Playwright code, no test file and no script, anywhere, except the one read of
+   mandate 14.
 2. **The browser is isolated and signed in through the saved session.** The session path in your
-   prompt is the storage state the browser loads. Never open the session file, print it or read it
+   prompt is the storage state the browser loads. When the server has the
+   `browser_set_storage_state` tool, load that path with it before the first navigation, and again
+   when a sub-step changes role. Never open the session file, print it or read it
    into this conversation. You never see a credential and never type one: when the app shows a
    sign-in page instead of the signed-in app, save the four artifacts, report
    `session not accepted`, and stop the flow. A navigation that fails with
@@ -67,18 +72,35 @@ If any is missing, or arrives as an unresolved `<placeholder>`, stop and report
    accessibility snapshot names it — its role and its visible label — and act on that. Never use a
    CSS selector, a test id or a URL the page does not offer a user, except a target URL in your
    prompt and a path a sub-step names.
-4. **Save four artifacts after every sub-step**, into that sub-step's folder:
+4. **Save four artifacts after every sub-step**, into that sub-step's folder, once the page has
+   settled. **Wait for the result, never for a fixed time**: call `browser_wait_for` with the text the
+   sub-step's result names, or with the loading text as `textGone`, and check in
+   `browser_network_requests` that the page's data requests have a status. When neither text exists,
+   wait one second at a time, five at most, until every data request has a status.
 
    | File | What it holds |
    |---|---|
    | `screenshot.png` | the viewport after the action |
    | `snapshot.md` | the accessibility snapshot after the action |
    | `console.txt` | the console errors since the previous save, or `none` |
-   | `network.txt` | the network calls since the previous save: method, URL and status for each — never a header, a cookie or a body |
+   | `network.txt` | the server's own numbered list of network calls: method, URL and status for each — never a header, a cookie or a body |
 
    Save through each tool's own file output where it has one. Where the connected server's tool
    only returns text, use `Bash` to write that text to the file's path in the sub-step's folder —
    that, and nothing else, is what `Bash` is for here.
+
+   **Never trim `network.txt` by hand.** Save it with `browser_network_requests`, `all: true` and a
+   `filename`. The list is cumulative and its numbers never restart, so report in the `Calls` column
+   the first number that is new since the previous save. The list can already hold another driver's
+   calls: read its highest number before your first action, and count from there.
+
+   **Save the responses of the page's own data requests too**, as `body-<n>.json`, `<n>` the
+   request's number: for each new request that loads data the sub-step's result shows, call
+   `browser_network_request` with that number, `part: "response-body"` and a `filename`. Save JSON
+   only. **Never save the response of a request about signing in, a session, a token, a password or
+   a payment**, or of a request to another company's service. A body can hold personal data: always
+   pass a `filename`, so it goes to the file and not into this conversation, never open it, and never
+   quote it in your report.
 5. **After any mutation, reload and save again.** A sub-step that submits a form, saves, creates,
    deletes or changes a setting is a mutation. After saving its four artifacts, reload the page and
    save the same four again into `step-<k>/reload/`. The reload shows whether the change persisted.
@@ -129,6 +151,17 @@ If any is missing, or arrives as an unresolved `<placeholder>`, stop and report
     name you type starts with `qa-setup`. A sub-step whose name input does not is `not performed`
     (mandate 7). This is the one write rule of such a flow: it may pay, delete or change an item
     when a sub-step says so.
+13. **A `block:` sub-step blocks one read request, for that sub-step only.** Find the request it
+    describes in `browser_network_requests`. When it is not a `GET`, when more than one request fits,
+    or when the `browser_route` tool is missing, the sub-step is `not performed`. Otherwise set
+    `browser_route` on that URL alone, with `abort` for `fail` or `status: 500` for `error 500`,
+    perform the action, save the artifacts, and remove the route with `browser_unroute` before
+    anything else, whatever happened. Never set a body, a header or any other route.
+14. **A `measure:` sub-step reads one element.** Set the viewport with `browser_resize` when the
+    sub-step names one. Call `browser_evaluate` on the element, by its reference from the snapshot,
+    with a function that only returns its `getBoundingClientRect()` or a computed style, and save the
+    result as `measure.txt` in the sub-step's folder. This is the one script you run, and it changes
+    nothing on the page.
 
 ## Report contract
 
@@ -137,9 +170,9 @@ Report exactly this, and nothing else:
 ```
 flow <n> — <name>
 role: <role> · started at: <URL first opened>
-| Sub-step | Action taken | State | Artifacts |
-|---|---|---|---|
-| <n>.<k> | <the control acted on, by role and label, and the input given> | performed · not performed · not reached | <folder path>, and <folder path>/reload when reloaded |
+| Sub-step | Action taken | State | Calls | Artifacts |
+|---|---|---|---|---|
+| <n>.<k> | <the control acted on, by role and label, and the input given> | performed · not performed · not reached | <from #<n>, the first new number in network.txt, or none; `blocked #<n>` too for a `block:` sub-step> | <folder path>, and <folder path>/reload when reloaded |
 created: <for a setup flow, one line per item: sub-step <n>.<k> · "<the qa-setup name typed>" · id <the id the app shows, or `not shown`>; `none` when nothing was created; omitted for any other flow>
 could not do: <each thing you could not do, with the tool and its error, or none>
 ```
