@@ -148,6 +148,13 @@ and explorer agent exist. `triage` routes cross-repo findings through them, and 
 answer that makes every finding a this-repo finding; a *guessed* answer sends issues to
 the wrong tracker.
 
+**`tackle`** — a subset of `prd-workflow`'s sections plus one row, so after that install only the
+row is left to ask. The two optional `### GitHub` rows follow the ladder above. Then ask once:
+**where should a new design be shown to you before it is built?** Three answers: a Figma file, and
+take its URL; an HTML mockup; or no separate design, only the running app. Write the answer as the
+`Design surface:` row. The human who has no preference gets no row, which means `mockup`, and
+nothing warns.
+
 **`figma-tools`** — two sections, and it is **the one bundle whose tracker is a question**
 (`SKILL.md` step 3a): it files on both, so nothing can answer for it. Order the interview so
 it makes sense to someone who has never read a skill:

@@ -24,7 +24,8 @@ assume otherwise:
 | `ado-workflow` | the `ado-workflow` plugin | **No** — the bundle is the four `[SPEC]`-loop skills and the `spec-worker` agent, and the plugin also ships `manual-qa` and `triage`, which the `ado-qa` bundle asks for instead. It read **Yes, today** right up until those two were born in it; nothing about the bundle changed, the plugin simply grew past it — the same way `prd-workflow` did |
 | `prd-qa` | two skills of the `prd-workflow` plugin | **No** — the bundle is `manual-qa` + `triage`, two of the seven skills `prd-workflow` ships. Installing the plugin is not adopting the bundle, and the bundle does not want the plugin's other five. `prd-workflow` therefore maps to **two** bundles, which is exactly why the plugin's name being shared with one of them proves nothing |
 | `ado-qa` | two skills of the `ado-workflow` plugin | **No** — the bundle is `manual-qa` + `triage`, two of the six skills `ado-workflow` ships, and it asks a section the loop bundle does not. Same shape as `prd-qa`, one tracker over |
-| `grill` | two skills of the `lk` plugin | **No** — the bundle is `grill` + `deep-grill`, the two `lk` skills that read a project fact. The plugin ships five, and the other three ask for nothing |
+| `grill` | two skills of the `lk` plugin | **No** — the bundle is `grill` + `deep-grill`, the interviews. `lk` maps to two bundles, and most of its skills ask for nothing |
+| `tackle` | one skill of the `lk` plugin | **No** — the bundle is `tackle` alone, and it asks for sections `grill` does not |
 | `figma-tools` | the `figma-tools` plugin | Yes, today |
 
 `figma-tools` was called `figma` here until the plugin took that name and then had to give
@@ -74,7 +75,7 @@ twice, because the bundle already answers it:
 
 | Bundle | Implies `Tracker:` |
 |---|---|
-| `prd-workflow`, `prd-qa` | `github` |
+| `prd-workflow`, `prd-qa`, `tackle` | `github` |
 | `ado-workflow`, `ado-qa` | `azure-devops` |
 | `figma-tools` | **either — ask.** The one bundle that files on both trackers, so it reads the `Tracker:` line rather than implying one |
 | `qa` | **either — ask.** `prove-branch` runs on either tracker and reads the `Tracker:` line rather than implying one; the installer settles that line exactly as it does for `figma-tools` |
@@ -346,6 +347,24 @@ of that route; it asks for two sections outright now.)
 Adopting this bundle alone is entirely normal: a grill is useful with no loop downstream, and
 its output is a conversation, not a tracker artifact. That is also why it implies neither
 tracker — see *Which tracker a bundle implies* above.
+
+## `tackle`
+
+`lk:tackle`: choose an open issue, then build it and open the pull request in the same session.
+
+- **Status:** ready
+- **Adapter sections:** `## Repo`, `## Commands`, `## Verify ladder`
+- **Gates:** none — it runs the gates `## Project gates` already registers, and offers no template
+
+Which section drives what:
+
+| Section | Wanted for |
+|---|---|
+| `## Repo` | the repo and its default branch; the title prefixes, which `tackle` filters on to leave out work the PRD loop owns; the optional `Branch pattern:` and `PR template:` rows; and the optional **`Design surface:`** row, which no other skill reads |
+| `## Commands`, `## Verify ladder` | the checks that must pass before the pull request, and the command that boots the app to show a design in it |
+
+The skill also runs with no adapter, from `CLAUDE.md`, the package scripts and the CI files. The
+bundle exists for the facts those files do not state, and `Design surface:` is the main one.
 
 ## `figma-tools`
 

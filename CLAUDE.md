@@ -181,13 +181,17 @@ in `prd-workflow` and `ado-workflow` — beside the loop whose literals they sha
 
 GitHub titles carry `[PRD]` · `[TASK]` · `[BUG]` · `[FINDINGS]` · `[IDEA]`, registered in the
 adapter's `## Repo` → *Title prefixes* row, never hardcoded in a skill. **On GitHub they are a human
-scanning convention and nothing more — no skill filters on them. Azure DevOps is the opposite, so
+scanning convention, and no loop filters on them. Azure DevOps is the opposite, so
 read the next paragraph before carrying this rule across.** A PRD's children are its **native GitHub
 sub-issues**, read back from the sub-issues API (`_shared/prd-eligibility.md`), so an unprefixed
 issue linked to a PRD is a full child while a perfectly prefixed one that was never linked is
 invisible — a `[FINDINGS]` issue is deliberately never linked, so it never shows up as one. The
 one place a prefix is still mechanical is `work-on-prd` stripping a leading
-`[…]` group before slugging the branch. Don't reintroduce a title filter, and don't write a body
+`[…]` group before slugging the branch. **One skill filters on them: `lk:tackle`** leaves `[PRD]`, `[TASK]` and
+`[FINDINGS]` titles out of the issues it recommends, because a PRD with no children yet has nothing
+but its title to identify it. The filter is safe there because it only narrows a suggestion: a wrong
+prefix hides an issue from the list, and `/lk:tackle <issue>` still reaches it. Don't add a title
+filter to a loop's discovery or pick path, and don't write a body
 `## Parent` section to stand alongside the link — two sources of truth that can disagree is
 exactly what the links removed. `lk:report` writes from outside: it runs in a consumer project, takes the session's conclusion
 about a skill, and files it here as a sanitized `[BUG]` or `[IDEA]` carrying `needs-grill`. Its

@@ -1,27 +1,29 @@
 # lk
 
-The fourteen skills that travel everywhere Liam does, packaged as a Claude Code
+The fifteen skills that travel everywhere Liam does, packaged as a Claude Code
 plugin: `grill` and `deep-grill` for interviewing a plan, `readiness` for
 what a cold worker would lack, `sprint-plan` for the day/night split,
 `pinpoint`, `scoped-context`, `scribe`, `scribe-harvest` for collecting voice
 data for `scribe`, `report`, `human-review`, `proposal-review`, `pr-feedback`,
-`setup-repo`, and `setup`.
+`setup-repo`, `tackle` for one open issue chosen and built in a session, and
+`setup`.
 
-None of them is bound to the **project's** tracker, which is exactly why they
+None of them files work on the **project's** tracker, which is exactly why they
 do not belong to a tracker-bound workflow plugin. Before this plugin they
 reached a machine only as hand-made symlinks, one per skill per config
 directory, recorded nowhere the repo could check. This plugin ended that:
 `/plugin install lk@liamklyneker` places all of them at once, at a version the
 catalog pins.
 
-That criterion — never the project's tracker — is the whole membership rule.
-A skill that writes to the tracker of the repo it is running in belongs to that
+That criterion — never file on the project's tracker — is the whole membership rule.
+A skill that files work on the tracker of the repo it is running in belongs to that
 repo's workflow plugin: the PRD QA loop writes to GitHub, so `triage` lives in
 `prd-workflow` and invokes as `/prd-workflow:triage`. `report` passes the
 rule from the other side. It files issues, but never on the project's tracker —
 its target is `LiamKlyneker/skills`, hardcoded, wherever it runs, and it reads
 nothing from the project's adapter and writes nothing to the project.
-`scribe-harvest` passes it the same way.
+`scribe-harvest` passes it the same way. `tackle` reads the project's issues and
+opens a pull request, but creates, labels and comments on no issue.
 
 ## Layout
 
@@ -41,6 +43,7 @@ plugins/lk/
     pr-feedback/                       # the author's side of a review
     readiness/                         # what a cold worker would lack, before filing
     sprint-plan/                       # sprint groups, the plan file, the night script
+    tackle/                            # an open issue, chosen and built in one session
     setup-repo/                        # a brainstorm session, made into a new repo
     setup/                             # the installer's bundle table for lk
 ```
@@ -98,5 +101,6 @@ skills share is promoted to `skills/_shared`.
 `deep-grill` reads
 `<repo-root>/.claude/project/adapter.md` at runtime, resolved against whichever
 project the session is running in. Packaging did not move the project — that
-pointer works unchanged from a plugin cache directory. `grill` deliberately
+pointer works unchanged from a plugin cache directory. `tackle` reads it the same
+way, and runs without one too. `grill` deliberately
 reads nothing from the adapter; it is the lightweight inline interview.

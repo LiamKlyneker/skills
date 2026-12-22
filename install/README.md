@@ -62,7 +62,7 @@ never one granted in the middle of a run. The same section's `Staging URL` and `
 asked once each: the app's staging base URL, and the folder that holds the project's recipes and
 made-items file, which defaults to `.claude/project/qa/` and receives no file from `setup`. Bundles are defined in
 [`bundles.md`](bundles.md) — `prd-workflow`, `ado-workflow`, `prd-qa`, `ado-qa`, `qa`,
-`grill`, `figma-tools` — and a bundle names adapter sections, not skills.
+`grill`, `tackle`, `figma-tools` — and a bundle names adapter sections, not skills.
 
 The template is **tracker-parametric**: `## Repo` and `## One-time repo preconditions` each
 carry a `### GitHub` and an `### Azure DevOps` sub-section, and the bundle decides which
