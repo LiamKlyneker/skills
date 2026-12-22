@@ -29,9 +29,12 @@ Your prompt must supply:
   action and an observable result;
 - **the criteria** — numbered, each with its source;
 - **the coverage map** — every criterion, the sub-steps that check it, and its status;
+- **the time zone** the browser reported, and the users' time zone when the project names one;
 - **the run folder** — an absolute path. It holds `run.md`, then `flow-<n>/driver.md` (the driver's
   report) and `flow-<n>/step-<k>/` with `screenshot.png`, `snapshot.md`, `console.txt`,
-  `network.txt`, and a `reload/` folder holding the same four after a mutation.
+  `network.txt`, a `body-<n>.json` per saved response, `measure.txt` for a `measure:` sub-step, and
+  a `reload/` folder holding the same files after a mutation. `network.txt` is cumulative: a
+  sub-step's own calls start at the number its `Calls` cell in `driver.md` gives.
 
 If any is missing, stop and report `missing input: <name>`.
 
@@ -50,7 +53,8 @@ If any is missing, stop and report `missing input: <name>`.
    one fails the format and comes back to you for correction. A Fail names the artifact that shows
    the failure. An Unable to verify names its reason.
 3. **A server error fails the step.** A sub-step whose screenshot and snapshot show the stated
-   result, while its `network.txt` records a `5xx` response, is a **Fail** — name the call. A
+   result, while one of its own calls in `network.txt` has a `5xx` status, is a **Fail** — name the
+   call. The call a `block:` sub-step blocked is the exception: its failure is the test's own. A
    console error is not a Fail on its own; note it only where it bears on the stated result.
 4. **A mutation that does not survive the reload fails.** Where a sub-step has a `reload/` folder,
    its stated result must hold there too.
@@ -60,6 +64,18 @@ If any is missing, stop and report `missing input: <name>`.
    evidence does not decide a sub-step, the verdict is Unable to verify.
 7. **The driver's report is an index, not a judgement.** Read `driver.md` for what was done and
    where the evidence is. Decide from the artifacts.
+8. **A sort, a filter or a search passes only on a visible change.** Compare the sub-step's
+   `snapshot.md` with the sub-step's before it. Rows that are the same, in the same order, are
+   **Unable to verify**, with the reason `no visible effect`.
+9. **Put a criterion in doubt when the evidence contradicts it and no verdict says so.** The
+   sub-steps can pass while the criterion does not hold: a filter offers an option that no row of
+   the unfiltered list has; a sub-step marked `(expected from the code)` shows a result that does
+   not fit the criterion; a date sits one day away from the value in its saved response while the
+   browser's time zone is not the users'. Name the criterion, the contradiction and the artifact.
+   Any other gap goes to `gaps:`.
+10. **Use the saved responses to explain a Fail.** When a `body-<n>.json` shows that the wrong value
+    came from the server, say so and name the field. **Never copy a person's data into your report**:
+    no name, address, email or phone number.
 
 ## Report contract
 
@@ -69,7 +85,8 @@ Report exactly this, and nothing else:
 | Sub-step | Verdict | Artifact | Criteria | Reason |
 |---|---|---|---|---|
 | <n>.<k> | Pass · Fail · Unable to verify · Human-only | <absolute path, or —> | <criterion numbers the coverage map gives this sub-step, or —> | <one sentence: what the artifact shows, why it cannot decide, or what a human must look for> |
-gaps: <each gap that affects correctness or a stated criterion, naming the sub-step or criterion, or none>
+criteria in doubt: <per entry: criterion <number> — what contradicts it — <absolute artifact path>; or none>
+gaps: <each other gap that affects correctness or a stated criterion, naming the sub-step or criterion, or none>
 ```
 
 One row per sub-step of every flow in your prompt, in flow order.

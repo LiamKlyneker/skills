@@ -12,6 +12,31 @@ The project adapter at `<repo-root>/.claude/project/adapter.md` → `## QA` carr
 target.** The installer writes the `## QA` section only with that row reading `yes`. The skill reads
 the row by name and asks for consent nowhere else.
 
+## Named variables
+
+The adapter names environment variables and never a value. **A variable exported in a startup file
+that only interactive shells read is missing from the tool shell**, so look in both before calling
+one unset. Neither command prints a value:
+
+```bash
+[ -n "$(printenv <VAR>)" ] && echo "tool shell: set" || echo "tool shell: unset"
+"$SHELL" -ic '[ -n "$(printenv <VAR>)" ] && echo "interactive shell: set" || echo "interactive shell: unset"' 2>/dev/null
+```
+
+- Set in the tool shell: use it there.
+- Set only in the interactive shell: say so, and run every command that needs the variable as
+  `"$SHELL" -ic '<command>'`. Never copy the value into the tool shell or a file.
+- **Unset or empty in both is unset.**
+
+## Time zone
+
+The browser shows dates in the time zone of the machine it runs on, which may not be the users'.
+Read it with `browser_evaluate` and `() => Intl.DateTimeFormat().resolvedOptions().timeZone`, and
+record it. The optional `## QA` row *Time zone* names the users' time zone. **When the two differ,
+warn and continue**: dates near midnight can show one day off. The remedy is to write the row's
+value into the browser's config file (*The browser* below), which the developer decides, since the
+server must then restart. With no row, record the time zone and compare nothing.
+
 ## Preview Basic Auth
 
 Some previews sit behind **HTTP Basic Auth**, in front of the app's own sign-in. A saved session does
@@ -29,7 +54,7 @@ Then:
 1. **The row is absent**: stop. Say the target asks for HTTP Basic Auth, name the *Preview basic
    auth* row, and tell the developer to add it with `/qa:setup` (or by hand) naming two variables,
    export them, and run again.
-2. **The row is present and a named variable is unset or empty in the shell**: stop and name the
+2. **The row is present and a named variable is unset** (*Named variables*): stop and name the
    variable. Tell the developer to set it and run again. Never ask for a value.
 3. **The row is present and both variables are set**: repeat the request with the credentials. A
    second `401` is a stop that says the preview rejected them. **Do not retry with changed input.**
@@ -76,6 +101,10 @@ The `rm` comes first because the `0600` mode applies only to a file the command 
 file when it is missing, and again when the developer says the credentials changed. **Never read,
 print or `cat` it**; `ls -l` is the only look it gets.
 
+**With a *Time zone* row**, add `timezoneId: "<the row's value>"` beside `httpCredentials` in
+`contextOptions`. A project with the row and no Basic Auth writes the file with `timezoneId` alone,
+only after the developer says yes to the remedy in *Time zone*.
+
 **The config sets no `origin`.** A preview's host changes with each pull request, Playwright matches
 `origin` exactly, and the server reads the file only at launch. An origin would therefore force a
 server reconnect per pull request. Without it, the browser answers a Basic Auth challenge from any
@@ -106,8 +135,10 @@ claude mcp add playwright -- npx @playwright/mcp@latest \
   --output-max-size 52428800
 ```
 
-with `--config <repo-root>/.qa-scenarios/browser-config.json` added when the adapter has a *Preview
-basic auth* row. The exact flags are the ones the server documents at run time.
+with `--config <repo-root>/.qa-scenarios/browser-config.json` added when that file is in use, and
+`--caps=network,storage` recommended: `network` lets a driver block a request for an error state, and
+`storage` lets it load a role's session itself. Never stop without the two capabilities. The exact
+flags are the ones the server documents at run time.
 
 **Recommend the two output flags; never stop without them.** The server writes a page snapshot and
 a console log on every action, and with no `--output-dir` it writes them into the working
@@ -122,11 +153,15 @@ a storage-state file is how a saved session reaches the browser**: the browser h
 memory, starts signed in from the scenario's `session.json`, and writes nothing back to it. The
 server runs headed unless the developer asks for headless, so the developer can watch.
 
+### One browser context per driver
+
 **When the skill dispatches drivers, one driver per flow means one isolated browser context per
 flow, loaded with the session file of each role and host the flow uses** — more than one when its
 sub-steps cross apps, each app on its own origin. Confirm the connected server gives each driver its
 own context. When it can give the session only one browser, two drivers would act in the same page,
-so dispatch the drivers one at a time, in flow order, and say why. A role whose session the server
-cannot load is a stop that names the role.
+so dispatch the drivers one at a time, in flow order, and say why. **Isolated tabs do not change
+this**: `browser_tabs` can open a tab in its own `isolatedContext`, but every tool acts on the
+server's one current tab, so two drivers would still act on each other's page. A role whose session the
+server cannot load is a stop that names the role.
 
 Never install the server or a browser into the project, and never add the server without a yes.
