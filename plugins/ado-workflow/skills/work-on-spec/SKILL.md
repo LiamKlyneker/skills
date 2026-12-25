@@ -382,9 +382,10 @@ discarded by design.
    checkbox gets ticked. Never repair in the other direction: a state without a commit is not
    evidence of anything.
 5. **Stale claim** (a `[TASK]` in the claimed state with no matching commit — a previous run died
-   mid-task): discard uncommitted work (`git reset --hard && git clean -fd`, spec branch only),
-   move the `[TASK]` back to the pickable state. It restarts with a fresh worker via the normal
-   pick path — no partial-work recovery, re-entrancy not recovery.
+   mid-task). A `[TASK]` whose worker is still running in this session is not stale: leave its work
+   alone, and go back to waiting for its report (Loop step 5). Otherwise: discard uncommitted work
+   (`git reset --hard && git clean -fd`, spec branch only), move the `[TASK]` back to the
+   pickable state. It restarts with a fresh worker via the normal pick path — no partial-work recovery, re-entrancy not recovery.
 
 ## Pull-request wiring
 
@@ -462,8 +463,9 @@ transition anything.
    Opus-class on the file's heavier/risk signals. Announce the routing call (tier + matched
    signals) before spawning.
 5. **Spawn worker**: Agent tool, `subagent_type: ado-workflow:spec-worker` (see *Agent type by
-   route* below), `model` per the routing call, `run_in_background: false`. Flat hierarchy —
-   workers never spawn workers. Isolation is total, and tighter here than on the GitHub side: the
+   route* below), `model` per the routing call, `run_in_background: true` — `false`
+   under `--unattended` (see *While the worker runs* below). Flat hierarchy — workers never spawn
+   workers. Isolation is total, and tighter here than on the GitHub side: the
    worker is denied every ADO tool, so **anything it needs from the tracker must be in its
    prompt**. The **mandates and the report contract live in
    [`../../agents/spec-worker.md`](../../agents/spec-worker.md)** — never restate them in the
@@ -503,9 +505,29 @@ transition anything.
    worker must not call any `mcp__ado__*` tool. **Announce which of the three paths the run took**
    — namespaced, bare, or detached — because a detached run looks identical to a real one in the
    output, and that is the only signal that the agent did not resolve.
-6. **Judge the report**: commit exists on branch (same grep as Setup step 4) · verify evidence is
-   real (spot-check: re-run the L2 command if evidence looks thin) · deviations acceptable · the
-   `[TASK]`'s acceptance criteria covered.
+
+   **While the worker runs.** A background worker keeps this thread free, so the human can talk to
+   you during the whole run. Tell them in one line which `[TASK]` is running, then end the turn; the
+   completion notice starts the next one. Never sleep or poll for it. Until that notice arrives:
+
+   - **Start no second worker**, and do not pick or claim another `[TASK]`. One `[TASK]` at a time
+     still holds.
+   - **Answer the human, and only read to do it.** The worker shares this working tree: edit no
+     file, run no build or test, and change no branch, commit, work item or pull request. A request
+     that needs any of those waits until the report is judged; say so.
+   - **Do not judge partial work.** A commit on the branch with no report yet is not a finished
+     `[TASK]`.
+   - **Stop the worker only when the human asks.** A worker that was stopped, or that ended without
+     a report, is judged not done and takes step 9.
+
+   **Under `--unattended` the worker runs in the foreground.** Nobody writes to that run, and a
+   headless `claude -p` stops background work 10 minutes after its last turn, can still exit 0, and
+   loses the worker's result. Where the Agent tool has no `run_in_background` parameter, as in an
+   interactive terminal, every worker runs in the background: omit the parameter and follow the
+   rules above.
+6. **Judge the report** once the worker has reported: commit exists on branch (same grep as Setup
+   step 4) · verify evidence is real (spot-check: re-run the L2 command if evidence looks thin) ·
+   deviations acceptable · the `[TASK]`'s acceptance criteria covered.
 
    **One more check when the `[TASK]` carries a `## Fidelity ledger (in scope)` section.** The
    report must contain the evidence line — "read ledger (N rows), N screenshots, N nodes" — and

@@ -9,7 +9,7 @@
     {
       "name": "prd-workflow",
       "description": "PRD-to-merge workflow for Claude Code: turn context into a PRD, slice it into tracer-bullet issues and run the whole thing end-to-end with a per-issue worker subagent, or file and implement one self-contained task, and triage the QA findings that come back into cold-runnable issues. Start with /prd-workflow:setup, which writes the project adapter every skill here reads",
-      "version": "2.6.2",
+      "version": "2.7.0",
       "keywords": [
         "prd",
         "github-issues",
@@ -40,7 +40,7 @@
     {
       "name": "ado-workflow",
       "description": "The PRD-to-merge workflow brought to Azure DevOps for Claude Code: publish a spec, slice it into tasks, pick the next one, and run the whole thing end-to-end with a per-task worker subagent. Start with /ado-workflow:setup, which writes the project adapter every skill here reads",
-      "version": "1.14.2",
+      "version": "1.15.0",
       "keywords": [
         "azure-devops",
         "ado",
