@@ -119,7 +119,7 @@ Do NOT include specific file paths or code snippets. They may end up being outda
 
 ## UI Primitives
 
-Only for PRDs that implement a visual design. The component manifest carried over from the **design spec** (the grill confirms these rows, it does not build them) — every UI primitive the design needs, so `to-prd-tasks` can emit one issue per primitive that must be built or changed. Schema (statuses, homes, column meanings) is normative in `../_shared/ui-manifests.md`.
+Only for PRDs that implement a visual design. The component manifest carried over from the **design spec** (the grill confirms these rows, it does not build them) — every UI primitive the design needs, so `to-prd-tasks` can slice the primitives that must be built or changed. Schema (statuses, homes, column meanings) is normative in `../_shared/ui-manifests.md`.
 
 | Primitive | Status | Home | API surface | Consumed by |
 |-----------|--------|------|-------------|-------------|

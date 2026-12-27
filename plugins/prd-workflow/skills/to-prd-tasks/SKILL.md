@@ -60,13 +60,21 @@ Break the plan into **tracer bullet** issues. Each issue is a thin vertical slic
   3. Different code areas with zero touch overlap (e.g. backend schema + unrelated frontend copy change in the same PRD)
   4. Bundled AC count would exceed ~5 — the concrete proxy for "too big for one worker" (split on the most natural seam)
   5. Prefactoring: a refactor that would make the feature bullets trivial becomes its own leading slice ("make the change easy, then make the easy change"), listed as `Blocked by` for the slices it unblocks.
-- Splitting with a `Blocked by` edge is cheap in orchestrated mode (an in-PRD blocker is satisfied as soon as its commit lands on the PRD branch), so when in doubt between one big issue and two chained ones, chain.
+- Every boundary between two slices cites its reason: one of the five seams above, the UI primitive exception below or one of its split signals, the scaffold split in Pending mode, or a placement rule in this step that forces it. Merge across a boundary that has no named reason.
+- Splitting with a `Blocked by` edge is cheap in orchestrated mode (an in-PRD blocker is satisfied as soon as its commit lands on the PRD branch). That settles doubt about **size** only: when you cannot tell whether the bundle fits under the ~5 AC limit, chain two issues instead of writing one big one. A bundle clearly within the limit is not in doubt, and any other doubt resolves to BUNDLE.
 - A completed issue = one commit on the PRD branch that passes verify on its own. It does NOT need to be independently demoable — but it MUST be independently verifiable: the orchestrator judges each worker report in isolation, and a failed issue discards the whole bundle's uncommitted work.
 - Bundle schema + RPC + consumer together by default so prod is never half-wired. Only split when the PRD's `## Migration risk` section explicitly flags expand/contract.
-- **UI primitive exception (the one exception to bundling):** treat UI primitives as if they ship from a UI library. Each ⚠️/❌ row in the PRD's `## UI Primitives` section becomes its **own issue**, published first, and listed as `Blocked by` for every feature issue that consumes it. This is a deliberate horizontal slice — a primitive's API deserves isolated review so it doesn't get improvised inside a feature PR (the root cause of design drift). Trivial one-off styling tweaks stay bundled; this exception is scoped to *shared primitives that must be built or have their API changed/extracted*. Everything non-UI keeps the bundling rules above.
+- **UI primitive exception (the one exception to vertical slicing):** treat UI primitives as if they ship from a UI library. The ⚠️/❌ rows in the PRD's `## UI Primitives` section go into **one primitives slice by default**, published first, and are never improvised inside a feature slice. Every feature slice is `Blocked by` whichever primitives slice(s) carry the primitives it consumes. This is a deliberate horizontal slice — it gives primitive API design a worker session with no other job, which the loop can route to a heavier model tier (`../_shared/model-effort-heuristics.md`), and a commit of its own.
+  - A row whose **Home** is "colocated with its one consumer" has not earned shared status. It goes into the feature slice of that consumer, never into a primitives slice, and gets no issue of its own.
+  - A primitive gets its own slice only when one of these split signals applies:
+    1. **Size** — the grouped primitives slice would exceed ~5 acceptance criteria, the same proxy as seam 4 (split on the most natural grouping)
+    2. **Brownfield extraction** — a ⚠️ row that extracts an inline/ad-hoc implementation out of feature code into a shared primitive. It edits code that works today, so it carries regression risk
+    3. **Large API** — a ❌ row homed in the project's shared UI lib whose API surface has several variants/states. This is the case the exception exists for
+    4. **Blast radius** — a primitive you expect to be hard is not bundled with easy ones, because a failed issue discards the whole bundle's uncommitted work
+  - Trivial one-off styling tweaks stay bundled; this exception is scoped to *shared primitives that must be built or have their API changed/extracted*. Everything non-UI keeps the bundling rules above.
 </vertical-slice-rules>
 
-Read the PRD's `## UI Primitives` section if present (row schema: `../_shared/ui-manifests.md`). Emit one issue per ⚠️/❌ row (see the UI primitive exception in `<vertical-slice-rules>`), published ahead of and listed as `Blocked by` for the feature issues that consume them.
+Read the PRD's `## UI Primitives` section if present (row schema: `../_shared/ui-manifests.md`). Place each ⚠️/❌ row by its **Home** and the split signals, per the UI primitive exception in `<vertical-slice-rules>`.
 
 Read the PRD's `## Migration risk` section if present. For each entry there:
 - If the PRD's `## Implementation Decisions` mentions removing/dropping the legacy column/RPC afterward, generate a 3-part split (expand → cutover → contract).
@@ -102,6 +110,18 @@ around the slice that creates one:
 
 While drafting each slice, also gather its `## Worker context` and `## QA notes` (see `../references/task-body.md`): explore the codebase for the real file paths, scoped `CONTEXT.md`s, and prior-art examples the slice needs; take verify commands from the **project adapter** at `<repo-root>/.claude/project/adapter.md` (never hardcode them) — a gate row's own trigger text, as the adapter's *Commands* table states it, decides which slice carries that row, and the slicer copies the row into a slice only when the trigger matches that slice; mark **User-visible: y/n** (y = app boot + screenshot verification applies). These two sections are what let an isolated orchestrated worker (`/work-on-prd`) implement the slice without plan mode — vague pointers here mean a blind worker there.
 
+#### Merge pass
+
+Run this once the draft is complete, before the quiz. It re-tests the reason each boundary cites against the finished slices, and catches the ones that do not survive a second look: "different code areas" where the two slices in fact touch the same files, or a size split whose two halves together are clearly within the limit.
+
+Take each pair of slices that share a code area or are joined by a `Blocked by` edge, and merge the pair only when **all** of these hold:
+
+- No named reason still separates them: none of the five seams (a leading prefactor slice stays separate), not the UI primitive exception or one of its split signals, not the scaffold split in Pending mode, and no placement rule in this step.
+- The merged slice is clearly within the ~5 AC limit. A borderline pair stays chained.
+- The merge creates no cycle in `Blocked by`.
+
+The pass has no target count. Never aim at a number of issues: a target makes you merge past the limits above.
+
 ### 4. Quiz the user
 
 Present the proposed breakdown as a numbered list. For each slice, show:
@@ -110,12 +130,13 @@ Present the proposed breakdown as a numbered list. For each slice, show:
 - **External steps**: any in-session manual actions required (or "None")
 - **Blocked by**: which other slices (if any) must complete first
 - **User stories covered**: which user stories this addresses (if the source material has them)
+- **Separate because**: the seam, split signal or other named reason that keeps this slice apart from its neighbours
 - **Bundled bullets**: when a slice bundles multiple tracer bullets, list them so the user can sanity-check the grouping
 - **Verify** *(Pending mode only)*: the scaffold slice's own L2 command, or "adapter L2 at run time" for every other slice
 
 Ask the user:
 
-- Does the granularity feel right? (too coarse / too fine)
+- Does the granularity feel right (too coarse / too fine), and does each **Separate because** reason hold?
 - Are the dependency relationships correct?
 - Should any slices be merged or split further?
 - *(Pending mode)* Is the scaffold slice first, does it name the right L2 command, and is every other slice blocked by it?

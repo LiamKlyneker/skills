@@ -58,7 +58,7 @@ Before anything else, ask what already exists and read it. A grill that re-deriv
 
   The three standard answers to an `OPEN` element or a proposed gap, and they are the same three either way:
   1. **Build it local**, colocated, per the primitive-home ladder.
-  2. **Extend or build it in the design system**, and file the gap on the adapter's DS-gap backlog **as a blocker** — which is what makes it a ❌/⚠️ row in the PRD's `## UI Primitives`, and therefore a blocking issue when `to-prd-tasks` runs.
+  2. **Extend or build it in the design system**, and file the gap on the adapter's DS-gap backlog **as a blocker** — which is what makes it a ❌/⚠️ row in the PRD's `## UI Primitives`, and therefore work in a blocking issue when `to-prd-tasks` runs.
   3. **Override the prototype** — the ticket is allowed to disagree with it, and frequently should.
 
   **The repo role decides what answers 1 and 2 mean.** Read the `Repo role:` row in the adapter's `## Design system`; an absent row means `consumer`, and a consumer repo offers the three answers exactly as written above. Where the row reads `library`, this repo *is* the design system and there is no other team to escalate to: answer 2 becomes **change the library here** — filed as work in this PRD, with no blocker and no DS-gap backlog entry — and answer 1, **build it local**, means an internal component the library does not export.
