@@ -30,7 +30,7 @@ For every ⚠️/❌ row, resolve:
 - **API surface** — props/params, variants, states, sizes.
 - **Consumers** — which screens/cards use it.
 
-Treat each ⚠️/❌ primitive as if it ships from a UI library — downstream, each becomes its own issue (see the `to-prd-tasks` exception). Present as a table:
+Treat each ⚠️/❌ primitive as if it ships from a UI library — how the rows become issues is the UI primitive exception in `to-prd-tasks`. Present as a table:
 
 | Primitive | Status | Home | API surface | Consumed by |
 |-----------|--------|------|-------------|-------------|
