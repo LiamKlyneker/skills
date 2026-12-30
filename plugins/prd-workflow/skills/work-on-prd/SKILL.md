@@ -37,7 +37,7 @@ Under `--unattended` the loop never pauses. **Every place this skill would pause
 
 | Resolution | When | What the loop does |
 |---|---|---|
-| **Continue** | a failed child (Loop step 9) · a deviation or an ambiguity the gate would pause on (Loop step 7) · a destructive or irreversible action (Loop step 7) | the child takes the **continue path** below, and the loop picks the next child |
+| **Continue** | a failed child (Loop step 9) · a deviation or an ambiguity the gate would pause on (Loop step 7) · a destructive or irreversible action (Loop step 7) · an end-of-run verify that still fails (Loop end §0) | the child takes the **continue path** below, and the loop picks the next child. For the end-of-run verify there is no next child: Loop end goes on, and §0 covers a failure that belongs to no child |
 | **Skip** | a child with an unmet `## External steps` item (Loop step 2) | the child is not claimed and gets one `Skipped` line in the final print; the loop picks the next child |
 | **Stop** | zero children · a cycle in `Blocked by` (Setup step 1) · two open PRs claiming this PRD (Setup step 1) · a branch-name collision (Setup step 2) · a blocker outside this PRD (Loop step 1) · the second consecutive failure (Loop step 9) · the Pending pause (`## Pending mode`) | print exactly what that stop prints today, then the **unattended exit** below |
 
@@ -96,7 +96,7 @@ creates.
 
 ## Non-negotiables (circuit breakers)
 
-- Max **2 self-fix attempts** per worker; attempts must be announced in the worker report. Under `--unattended`, a verify failure at the boot, screenshot or end-to-end rung gets **zero** self-fix attempts, and unit-level verification keeps two — the worker learns this from its prompt (Loop step 5).
+- Max **2 self-fix attempts** per worker; attempts must be announced in the worker report. Under `--unattended`, a verify failure at the boot, screenshot or end-to-end rung gets **zero** self-fix attempts, and unit-level verification keeps two — the worker learns this from its prompt (Loop step 5). The end-of-run verify has its own cap of 2 attempts, with the same `--unattended` rule (Loop end §0).
 - **2 consecutive failed issues** → full stop with summary. The counter lives in this session only, attended or not; across runs, the continue path's external-step line is what keeps a failed child out.
 - **Never** force-push, amend, or rewrite published history. **Never** merge the PR. **Never** close the PRD issue — the merge closes it, through the `Closes` line.
 - `git reset --hard` / `git clean` only ever on the PRD branch, only to discard a stale claim's uncommitted work.
@@ -361,11 +361,31 @@ Copy what is inside the fence, not the prose around it. The rules are deliberate
 
 ## Loop end (no eligible children left)
 
-Three things, in order: the QA handoff, the PR body, the final summary.
+Three things, in order: the QA handoff, the PR body, the final summary. An adapter that carries an end-of-run rung puts one more before them, §0.
+
+### 0. The end-of-run verify — only when the adapter has the rung
+
+**Detect it literally**: a bullet in the adapter's `## Verify ladder` that starts with `**End of run`. No such bullet → skip this section, and go to §1. A child's own verify proves only what the adapter's L2 and L3 name; this rung holds the checks the project runs once for the whole branch.
+
+**Run the rung once, on the tip of the PRD branch, exactly as the bullet writes it**, when the branch carries at least one landed child. You run it yourself, after the last worker has reported. **Ask the human nothing, in every gate mode**: not before a check that takes over the machine, and not after a failure that `issue` or `events` would otherwise pause on. A full stop before Loop end does not run the rung; the resume that reaches Loop end does.
+
+**It passes** → the real command output is the evidence. §2 and §3 say where it goes.
+
+**It fails → locate, repair, re-run the rung.** Max **2 attempts** per Loop end:
+
+1. **Locate the commit.** Run only the failing check: once more on the tip, then through `git bisect` from the branch's fork point to the tip. End with `git bisect reset`, so the PRD branch is checked out again. The `(#c)` in the first bad commit's subject names the child to repair. Two results give no child:
+   - the check passes on the tip the second time → there is nothing to repair. Re-run the rung; that is one attempt.
+   - the check already fails at the fork point, or the first bad commit names no child → this run has no child to repair. Go to **still failing**.
+2. **Repair through a worker; do not edit the code yourself.** Claim the child again (remove `state:done-on-branch`, add `state:in-progress`) and spawn a worker per Loop steps 4 and 5, with all of that child's usual inputs. Add to its prompt: the child has already landed and this is a repair · the failing check and its output · the sha that introduced the break · verify is the child's usual rungs plus the failing check alone, not the rest of the End of run rung · the result is **one new commit** that fixes the break, says so in its subject, and ends the subject with `(#c)`.
+3. **Judge the report** per Loop step 6, with the failing check passing as the acceptance criterion, and put `state:done-on-branch` back whatever the verdict. No gate pause follows. Accepted → push the branch and re-run the whole rung. Not accepted → discard the uncommitted work; the attempt is spent. Loop step 9 does not apply: the child's first commit still stands, so it gets no `ready-to-start` and the consecutive-failure counter does not move.
+
+**Under `--unattended`**, a failing boot, screenshot or end-to-end check gets **zero** attempts, the same as in a worker: go straight to **still failing**.
+
+**Still failing**, with no attempt left or no child to repair → the PR body and the final print both say that the end-of-run verify failed (§2, §3), and the rest of Loop end runs as usual. Under `--unattended` the failure also goes to the human queue. A located child takes the continue path (`### Unattended`), with the failing output as its evidence. With no located child, post the same escalation comment on the PRD, add `needs-human` to the PRD, and record the `Escalation` line. The run has reached Loop end, so it still exits 0.
 
 ### 1. The QA handoff — the label, then the invocation
 
-**Commit nothing, create no issue, and post no QA comment.** This loop no longer composes a QA pass. `manual-qa` composes one on demand, in its own session, from what actually landed on the branch — the diff, the commits and their `(#N)` attribution — so a script written *here*, before the code existed, could only describe what the run planned to make testable. The loop has moved three times: a committed markdown document, then a standalone `[QA]` issue, then a per-run comment on the PRD. It does none of them now, and none of the machinery any of them needed survives here — no template, no heading rules, no id trailers, no never-edit rule, no second-run link-back. Loop end's entire QA output is a label and a printed line.
+**The handoff commits nothing, creates no issue, and posts no QA comment.** This loop no longer composes a QA pass. `manual-qa` composes one on demand, in its own session, from what actually landed on the branch — the diff, the commits and their `(#N)` attribution — so a script written *here*, before the code existed, could only describe what the run planned to make testable. The loop has moved three times: a committed markdown document, then a standalone `[QA]` issue, then a per-run comment on the PRD. It does none of them now, and none of the machinery any of them needed survives here — no template, no heading rules, no id trailers, no never-edit rule, no second-run link-back. Loop end's entire QA output is a label and a printed line.
 
 - **Apply `needs-qa` to the PRD** — `gh issue edit <prd-number> --add-label needs-qa` — **iff at least one child in this run reported something a human can exercise** (worker report contract, item 4). The label means **"not yet QA'd"** and nothing else: it is the operator's queue, and `manual-qa` is what removes it. A run of nothing but bumps, config and refactors earns no label — say so in the final summary, so the absence reads as a decision and not a forgotten step. The label must already exist in the repo: the loop applies it and cannot create it, and `gh issue edit --add-label` against a missing label fails loudly. One-time human precondition — see the adapter.
 - **Print the invocation**, for the human to run when they judge the run worth a pass:
@@ -380,10 +400,11 @@ Three things, in order: the QA handoff, the PR body, the final summary.
 
 **Fill the template; never swap the body.** This is the one pass where the prose sections that PR open wrote as `_In progress — filled at loop end._` get their real content, from what actually landed — the same source the final summary uses, never the PRD's plan. Edit those sections **in place**: the body's structure is the team's template and stays as instantiated, headings, order and all. Do not regenerate the body from the template, and do not overwrite a section a human edited during the run — a reviewer who wrote in this body outranks the fill.
 
-The same pass, four more things:
+The same pass, five more things:
 
 - **Tick the team's own checkboxes** that actually became true, and only those. One left unticked with a reason beside it is a fine outcome; one ticked because the template offered it is a false claim made in the team's own words.
 - **The `QA:` line** — literally `QA: run /prd-workflow:manual-qa #<prd-number>`, the same invocation §1 printed. It goes in the template's own testing or QA section if it has one; absent that, on its own line directly above the machine block. Not *inside* the block: the block holds three things and this is not one of them. Omit the line entirely when §1 applied no label, and say in the final summary that nothing in this run is manually testable. **After loop end this line is `manual-qa`'s alone** — the loop writes it once and never touches it again; a completed pass replaces it with the link to its receipt on the PRD.
+- **The end-of-run verify result**, when §0 ran the rung — `End-of-run verify: passed` or `End-of-run verify: FAILED`, then the command and its real output. For a failure, paste the failing part, and name the child it was located to and the attempts made. It goes in the template's own testing or QA section if it has one; absent that, directly above the machine block, never inside it. A later loop end replaces it with its own result.
 - **The workers' deviation logs** — code-review notes, observations about the diff, edge cases a reviewer should know about — land here, in whichever section of the template takes notes on the change. They have nowhere else to go — §1 posts nothing — so this is where a worker's deviation log lands.
 - **The machine block's final state** — every landed child ticked, the `Closes` line complete, and `closes #<prd-number>` appended last when no child is open (`## The machine block`). Loop step 8 has been maintaining both, so this is a check and not a rewrite; where it disagrees with the commits on the branch, the commits win (Setup step 4).
 
@@ -408,6 +429,7 @@ Rules for it:
 - **Sections print only when non-empty.** A clean run is three lines: the tally, the `needs-qa` line, the command.
 - **The mapping is exhaustive by contract.** Every worker report carrying a skip, a failure, a deviation or an escalation produces exactly **one line** here — one line each, fixed left-edge label column. Dropping one because the list ran long is never a conciseness move; that is the protected class in the shared filter.
 - **The deviation lines are the alert, not the detail.** The workers' full deviation logs are already in the PR description (§2) — a line here says a reviewer needs to look, and where.
+- **The end-of-run verify**, when §0 ran the rung, goes on the tally line: `Done — 7/9 landed, end-of-run verify passed. PR: <url>`, or `end-of-run verify FAILED`. A failure also gets its own line, which quotes the failing check's error and names the child it was located to — `Failed`, or `Escalation` under `--unattended`. A pass that needed an attempt gets a `Deviated` line: the child and the repair's sha, or the check that failed once and passed on the re-run.
 - **One URL, and it is the PR.** Not the PRD, not the branch, not a child issue: the PR is what the human opens next and everything else is one click from it.
 - **The QA handoff is a fact plus the command** — `needs-qa applied`, or the explicit `no needs-qa — nothing in this run is manually testable`, with the reason. Then the invocation on its own clean line, last thing on screen.
 - **Under `--unattended`**, each child skipped for an unmet external step gets its own `Skipped` line, and each child that took the continue path gets its own `Escalation` line naming the child and the reason — `needs-human` is on it. Same protected class, same one line each. A run that reaches this print exits 0; only a Stop exits non-zero (`### Unattended`).
@@ -432,4 +454,4 @@ Two families, and the difference is who clears the label. **`state:*` is machine
 
 `needs-triage` arrives from `to-prd`, which applies it on CREATE, and this loop never writes it. It means an issue nobody has decided anything about yet, and a human clears it.
 
-**`needs-human`** is the third of the family: a child a `--unattended` run escalated instead of pausing on (`### Unattended`). The loop applies it and never removes it; a human removes it after acting on the escalation. Like `ready-to-start` it gates nothing — **the pick never reads it**. What keeps an escalated child out of the next run is the unchecked line the same continue path appends to its `## External steps`, which Loop step 2 already honours. The label is only how a human finds the queue.
+**`needs-human`** is the third of the family: a child a `--unattended` run escalated instead of pausing on (`### Unattended`), or the PRD itself when its end-of-run verify fails and no child is to blame (Loop end §0). The loop applies it and never removes it; a human removes it after acting on the escalation. Like `ready-to-start` it gates nothing — **the pick never reads it**. What keeps an escalated child out of the next run is the unchecked line the same continue path appends to its `## External steps`, which Loop step 2 already honours. The label is only how a human finds the queue.

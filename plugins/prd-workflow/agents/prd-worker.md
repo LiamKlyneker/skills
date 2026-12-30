@@ -44,6 +44,7 @@ tool is denied to you, so you cannot delegate, and any searching is yours to do 
    as its whole body, your L2 is the command the issue's `## Worker context` → **Verify** names,
    the one this issue creates; an issue that names none cannot verify, so report that and stop.
    Never edit `.claude/project/adapter.md`: `setup` fills it after your commit.
+   Never run a rung that starts with `**End of run`: the orchestrator runs it once, after the last child.
 5. **Commit only after verify passes.** Never commit on a failing verify.
 6. **The commit *subject* ends with `(#N)`** — this issue's number, as the last characters of
    the first line. Not on a line of its own further down the message. The orchestrator defines

@@ -10,9 +10,12 @@ After either: manual-qa → triage
 ```
 
 `work-on-prd` runs a PRD as a loop and spawns the `prd-worker` agent per child
-issue. `to-task` publishes one self-contained `[TASK]` issue; `work-on-task`
-implements one task — a `to-task` issue or a PRD child — behind a readiness
-gate. Both task writers share one body shape, `skills/references/task-body.md`.
+issue. When the adapter's `## Verify ladder` has a bullet that starts with
+`**End of run`, that rung runs once on the finished branch, and not per child;
+without the bullet there is no such step. `to-task` publishes one self-contained
+`[TASK]` issue; `work-on-task` implements one task — a `to-task` issue or a PRD
+child — behind a readiness gate, and runs the same rung before its commit. Both
+task writers share one body shape, `skills/references/task-body.md`.
 When the grill worked from a design brief, the task also carries the brief's
 fidelity ledger rows as build instructions and a screenshot-pair verify
 checklist, and `work-on-task` runs its evidence gate and per-ledger-row
