@@ -192,7 +192,11 @@ the ledger (§5, for a ticket with no fixed scorecard) is ticked exactly like a 
    registry names for the files this task changed.
 3. **L3** — per the verify ladder: run it where the ladder says it applies to a User-visible task,
    and say so where the ladder defers it.
-4. **Debugging cap: three distinct approaches.** If the third has not landed the fix, stop and report
+4. **End of run** — only when the verify ladder has a bullet that starts with `**End of run`. One task is
+   a whole run, so run that rung here, once, after the rungs above are green and before the commit. Ask
+   nothing first, even when its checks take over the machine. A fix made for it re-runs L2 and this
+   rung.
+5. **Debugging cap: three distinct approaches.** If the third has not landed the fix, stop and report
    the three and what you would try next. Do not start a fourth blindly.
 
 ## Commit
@@ -226,7 +230,8 @@ In this order:
    the same claim.
 4. *(fidelity mode)* The scorecard and polish-checklist markings, `expected pass` / `cannot tell
    from code`.
-5. The verify result: L2 outcome, and the outcome of every further gate that ran.
+5. The verify result: L2 outcome, and the outcome of every further gate that ran, the End of run rung
+   included.
 6. Files changed, and the commit sha + subject.
 7. Anything the gate could not settle — in fidelity mode, a token trusted from the ledger but
    unverified in CSS, a screenshot that would not fetch, a fact the ledger and the screenshot
